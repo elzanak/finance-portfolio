@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>PLNT — Planet Fitness Equity Valuation | The Financial Modelers</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#080c14;--bg2:#0d1321;--bg3:#111927;--bg4:#162030;--bg5:#1c2940;
+  --purple:#7b2fff;--yellow:#ffe600;
+  --purple-dim:rgba(123,47,255,.15);--yellow-dim:rgba(255,230,0,.12);
+  --purple-glow:rgba(123,47,255,.35);
+  --text:#e8eaf0;--dim:#7a8499;--muted:#3d4a5c;
+  --border:#1e2d42;--border2:#263548;
+  --green:#22c55e;--red:#ef4444;--amber:#f59e0b;--blue:#3b82f6;--cyan:#06b6d4;--teal:#14b8a6;
+  --green-dim:rgba(34,197,94,.15);--red-dim:rgba(239,68,68,.15);
+  --amber-dim:rgba(245,158,11,.15);--blue-dim:rgba(59,130,246,.15);
+  --mono:'IBM Plex Mono',monospace;--sans:'DM Sans',sans-serif;
+  --r:10px;--r2:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:13px;line-height:1.5;overflow-x:hidden;min-width:1280px}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--purple)}
+
+/* ── HEADER ── */
+#hdr{
+  position:sticky;top:0;z-index:1000;
+  background:rgba(8,12,20,.97);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--purple);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 28px;height:52px;
+  box-shadow:0 0 60px rgba(123,47,255,.2);
+}
+.hdr-left{display:flex;align-items:center;gap:16px}
+.hdr-logo{font-family:var(--sans);font-weight:800;font-size:17px;color:var(--yellow);letter-spacing:.3px}
+.hdr-ticker{background:var(--purple);color:#fff;font-family:var(--mono);font-weight:700;font-size:10px;padding:3px 9px;border-radius:4px;letter-spacing:.5px}
+.hdr-sep{width:1px;height:20px;background:var(--border2)}
+.hdr-sector{font-family:var(--mono);font-size:10px;color:var(--dim)}
+.hdr-right{display:flex;align-items:center;gap:24px;font-family:var(--mono);font-size:10px;color:var(--dim)}
+.hdr-price{font-size:22px;font-weight:800;color:var(--yellow);font-family:var(--mono)}
+.hdr-item{display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+.hdr-item b{color:var(--text);font-size:11px;font-weight:600}
+.hdr-item span{color:var(--dim);font-size:9px;text-transform:uppercase;letter-spacing:.8px}
+
+/* ── MAIN NAV ── */
+#nav{
+  position:sticky;top:52px;z-index:999;
+  background:var(--bg2);border-bottom:1px solid var(--border);
+  display:flex;padding:0 28px;gap:0;
+}
+.ntab{
+  padding:13px 22px;font-family:var(--sans);font-weight:500;font-size:12.5px;
+  color:var(--dim);cursor:pointer;border-bottom:2px solid transparent;
+  transition:all .2s;white-space:nowrap;letter-spacing:.2px;
+}
+.ntab:hover{color:var(--text);border-bottom-color:var(--border2)}
+.ntab.on{color:var(--yellow);border-bottom-color:var(--yellow);font-weight:700}
+
+/* ── PANELS ── */
+.panel{display:none;padding:28px;animation:fade .25s ease}
+.panel.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── SUB-NAV ── */
+.snav{display:flex;gap:3px;margin-bottom:24px;background:var(--bg3);padding:4px;border-radius:9px;width:fit-content}
+.stab{padding:7px 16px;font-size:11px;font-weight:600;color:var(--dim);cursor:pointer;border-radius:7px;transition:all .18s;font-family:var(--mono);letter-spacing:.3px}
+.stab.on{background:var(--purple);color:#fff}
+.stab:hover:not(.on){background:var(--bg4);color:var(--text)}
+.spanel{display:none}
+.spanel.on{display:block;animation:fade .2s ease}
+
+/* ── LAYOUT ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.g21{display:grid;grid-template-columns:2fr 1fr;gap:20px}
+.g12{display:grid;grid-template-columns:1fr 2fr;gap:20px}
+.gap{height:20px}
+
+/* ── CARDS ── */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:20px;transition:border-color .2s}
+.card:hover{border-color:var(--border2)}
+.card-hd{font-family:var(--mono);font-size:9.5px;color:var(--dim);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px}
+
+/* ── KPI CARDS ── */
+.kpi{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:20px;position:relative;overflow:hidden;transition:border-color .2s}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--purple),var(--yellow))}
+.kpi:hover{border-color:var(--purple)}
+.kpi-lbl{font-family:var(--mono);font-size:9px;color:var(--dim);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px}
+.kpi-val{font-family:var(--mono);font-weight:700;font-size:26px;color:var(--text);line-height:1}
+.kpi-sub{font-family:var(--mono);font-size:10px;margin-top:6px}
+.up{color:var(--green)}.dn{color:var(--red)}.neu{color:var(--dim)}
+
+/* ── CHART WRAP ── */
+.cw{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:20px}
+.cw-hd{font-family:var(--mono);font-size:9.5px;color:var(--dim);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:14px}
+.ch{position:relative}
+
+/* ── SECTION TITLE ── */
+.sec-title{font-family:var(--sans);font-weight:700;font-size:15px;color:var(--text);margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.sec-title::before{content:'';width:3px;height:17px;background:var(--purple);border-radius:2px;flex-shrink:0}
+
+/* ── TABLES ── */
+.tbl-wrap{overflow-x:auto;border-radius:var(--r2);border:1px solid var(--border)}
+.tbl{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11px}
+.tbl th{background:var(--bg3);color:var(--dim);font-size:9.5px;text-transform:uppercase;letter-spacing:.8px;padding:9px 12px;text-align:right;position:sticky;top:0;z-index:1;border-bottom:1px solid var(--border);white-space:nowrap}
+.tbl th:first-child{text-align:left}
+.tbl td{padding:7px 12px;text-align:right;border-bottom:1px solid var(--border);color:var(--text);white-space:nowrap}
+.tbl td:first-child{text-align:left;color:var(--dim)}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:var(--bg3)}
+.tbl .hl td{background:var(--purple-dim)!important;color:var(--yellow)!important;font-weight:600}
+.tbl .hl td:first-child{color:var(--yellow)!important}
+.tbl .med td{background:var(--yellow-dim)!important;color:var(--yellow)!important;font-weight:600}
+.tbl .proj{color:var(--purple)!important}
+.tbl .sep{border-left:2px solid var(--purple)!important}
+.pos{color:var(--green)!important}.neg{color:var(--red)!important}
+.tbl-scroll{max-height:400px;overflow-y:auto}
+
+/* ── BADGES ── */
+.badge{display:inline-block;font-family:var(--mono);font-size:9px;font-weight:700;padding:3px 9px;border-radius:4px;letter-spacing:.8px;text-transform:uppercase}
+.b-buy{background:var(--green-dim);color:var(--green);border:1px solid rgba(34,197,94,.3)}
+.b-hold{background:var(--amber-dim);color:var(--amber);border:1px solid rgba(245,158,11,.3)}
+.b-sell{background:var(--red-dim);color:var(--red);border:1px solid rgba(239,68,68,.3)}
+.b-hi{background:var(--red-dim);color:var(--red);border:1px solid rgba(239,68,68,.3)}
+.b-med{background:var(--amber-dim);color:var(--amber);border:1px solid rgba(245,158,11,.3)}
+.b-lo{background:var(--green-dim);color:var(--green);border:1px solid rgba(34,197,94,.3)}
+.b-tail{background:var(--green-dim);color:var(--green);border:1px solid rgba(34,197,94,.3)}
+.b-head{background:var(--red-dim);color:var(--red);border:1px solid rgba(239,68,68,.3)}
+.b-purple{background:var(--purple-dim);color:var(--purple);border:1px solid rgba(123,47,255,.3)}
+
+/* ── MOAT CARDS ── */
+.moat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.moat-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:16px;text-align:center}
+.moat-lbl{font-family:var(--mono);font-size:9px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.moat-rating{font-family:var(--sans);font-weight:800;font-size:13px;margin-bottom:6px}
+.strong{color:var(--green)}.moderate{color:var(--amber)}.weak{color:var(--red)}
+.moat-desc{font-size:11px;color:var(--dim);line-height:1.5}
+
+/* ── TIMELINE ── */
+.tl{padding:4px 0}
+.tl-item{display:flex;gap:16px;margin-bottom:20px}
+.tl-dot{width:10px;height:10px;border-radius:50%;background:var(--purple);flex-shrink:0;margin-top:3px;box-shadow:0 0 8px var(--purple-glow)}
+.tl-yr{font-family:var(--mono);font-size:9px;color:var(--yellow);font-weight:700;margin-bottom:3px;text-transform:uppercase;letter-spacing:.5px}
+.tl-title{font-size:12px;font-weight:600;color:var(--text);margin-bottom:2px}
+.tl-desc{font-size:11px;color:var(--dim);line-height:1.5}
+
+/* ── MACRO TABLE ── */
+.macro-tbl{width:100%;border-collapse:collapse;font-size:11px}
+.macro-tbl th{color:var(--dim);font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.8px;padding:9px 12px;text-align:left;border-bottom:1px solid var(--border)}
+.macro-tbl td{padding:9px 12px;border-bottom:1px solid var(--border);font-family:var(--mono);font-size:11px;vertical-align:top;color:var(--dim)}
+.macro-tbl tr:hover td{background:var(--bg3)}
+
+/* ── CEO CARD ── */
+.ceo-name{font-family:var(--sans);font-weight:800;font-size:16px;color:var(--yellow);margin-bottom:3px}
+.ceo-meta{font-family:var(--mono);font-size:10px;color:var(--dim);margin-bottom:12px}
+.ceo-text{font-size:12px;color:var(--dim);line-height:1.7;margin-bottom:12px}
+.priority-hd{font-family:var(--mono);font-size:9px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.priority-item{display:flex;gap:8px;margin-bottom:7px;font-size:12px;color:var(--dim);line-height:1.5}
+.priority-num{color:var(--yellow);font-family:var(--mono);font-weight:700;flex-shrink:0}
+
+/* ── COMMENTARY ── */
+.commentary{font-size:12px;color:var(--dim);line-height:1.8;padding:16px 20px;background:var(--bg3);border-radius:var(--r);border-left:3px solid var(--purple);margin-top:16px}
+.commentary b{color:var(--text)}
+
+/* ── DIVIDER ── */
+.hr{border:none;border-top:1px solid var(--border);margin:20px 0}
+
+/* ── OWN BAR ── */
+.own-bar{height:10px;border-radius:5px;background:var(--bg3);overflow:hidden;margin-bottom:3px}
+.own-fill{height:100%;transition:width .8s ease}
+
+/* ── WACC TABLE ── */
+.wacc-tbl{width:100%;border-collapse:collapse}
+.wacc-tbl td{padding:8px 14px;border-bottom:1px solid var(--border);font-family:var(--mono);font-size:11px}
+.wacc-tbl td:first-child{color:var(--dim);font-size:10px}
+.wacc-tbl td:last-child{text-align:right;font-weight:600;color:var(--text)}
+.wacc-tbl tr.wacc-total td{background:var(--purple-dim);color:var(--yellow)!important;font-weight:800;font-size:13px}
+
+/* ── SCENARIO CARDS ── */
+.sc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.sc-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:20px;position:relative;overflow:hidden}
+.sc-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.sc-bear::before{background:var(--red)}.sc-base::before{background:var(--dim)}.sc-bull::before{background:var(--green)}
+.sc-title{font-family:var(--sans);font-weight:800;font-size:14px;margin-bottom:14px}
+.sc-bear .sc-title{color:var(--red)}.sc-base .sc-title{color:var(--text)}.sc-bull .sc-title{color:var(--green)}
+.sc-row{display:flex;justify-content:space-between;margin-bottom:6px;font-family:var(--mono);font-size:11px}
+.sc-row span:first-child{color:var(--dim)}
+.sc-price{font-family:var(--mono);font-weight:800;font-size:24px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+.sc-bear .sc-price{color:var(--red)}.sc-base .sc-price{color:var(--text)}.sc-bull .sc-price{color:var(--green)}
+
+/* ── HEATMAP ── */
+.hm-tbl{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:10px}
+.hm-tbl th{background:var(--bg3);color:var(--dim);font-size:9px;text-transform:uppercase;letter-spacing:.5px;padding:7px 10px;text-align:center;border:1px solid var(--border)}
+.hm-tbl td{padding:8px 10px;text-align:center;border:1px solid var(--border);font-weight:600;color:#fff;cursor:default}
+.hm-tbl td.cur{outline:2px solid var(--yellow);outline-offset:-2px;font-weight:800}
+.hm-tbl td:hover{filter:brightness(1.25)}
+
+/* ── PORTER ── */
+.porter-wrap{display:grid;grid-template-columns:300px 1fr;gap:24px;align-items:start}
+.porter-tbl{width:100%;border-collapse:collapse}
+.porter-tbl th{background:var(--bg3);color:var(--dim);font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.8px;padding:9px 12px;text-align:left;border-bottom:1px solid var(--border)}
+.porter-tbl td{padding:11px 12px;border-bottom:1px solid var(--border);font-size:11px;vertical-align:top;color:var(--dim);line-height:1.6}
+.porter-tbl td:first-child{font-family:var(--mono);color:var(--text);font-weight:500;white-space:nowrap;font-size:11px;width:160px}
+.porter-tbl tr:hover td{background:var(--bg3)}
+
+/* ── PESTEL ── */
+.pestel-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.pestel-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:18px}
+.pestel-icon{font-size:24px;margin-bottom:8px}
+.pestel-cat{font-family:var(--sans);font-weight:700;font-size:13px;margin-bottom:12px}
+.pestel-item{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:9px;font-size:11px;color:var(--dim);line-height:1.5}
+
+/* ── SWOT ── */
+.swot-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.swot-q{padding:22px}
+.swot-q h3{font-family:var(--sans);font-weight:800;font-size:13px;margin-bottom:13px;text-transform:uppercase;letter-spacing:.5px}
+.swot-q ul{list-style:none;padding:0}
+.swot-q li{font-size:12px;color:var(--dim);margin-bottom:8px;line-height:1.5;padding-left:14px;position:relative}
+.swot-q li::before{content:'›';position:absolute;left:0;font-weight:700}
+.sw-s{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.2);border-radius:var(--r2) 0 0 0}
+.sw-w{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:0 var(--r2) 0 0}
+.sw-o{background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.2);border-radius:0 0 0 var(--r2)}
+.sw-t{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);border-radius:0 0 var(--r2) 0}
+.sw-s h3{color:var(--green)}.sw-w h3{color:var(--red)}.sw-o h3{color:var(--blue)}.sw-t h3{color:var(--amber)}
+.sw-s li::before{color:var(--green)}.sw-w li::before{color:var(--red)}.sw-o li::before{color:var(--blue)}.sw-t li::before{color:var(--amber)}
+
+/* ── ANSOFF ── */
+.ansoff-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.ansoff-q{padding:22px;cursor:pointer;transition:filter .2s;position:relative}
+.ansoff-q:hover{filter:brightness(1.1)}
+.ansoff-q h3{font-family:var(--sans);font-weight:800;font-size:13px;margin-bottom:4px}
+.ansoff-axis{font-family:var(--mono);font-size:9px;color:var(--dim);margin-bottom:10px;text-transform:uppercase;letter-spacing:.8px}
+.ansoff-body{display:none;font-size:12px;color:var(--dim);line-height:1.7;margin-top:10px}
+.ansoff-body.open{display:block}
+.ansoff-body p{margin-bottom:5px}
+.an-mp{background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.2);border-radius:var(--r2) 0 0 0}
+.an-pd{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);border-radius:0 var(--r2) 0 0;position:relative}
+.an-md{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.2);border-radius:0 0 0 var(--r2)}
+.an-dv{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:0 0 var(--r2) 0}
+.an-mp h3{color:var(--blue)}.an-pd h3{color:var(--amber)}.an-md h3{color:var(--green)}.an-dv h3{color:var(--red)}
+.an-primary{position:absolute;top:10px;right:10px;background:var(--green);color:#000;font-family:var(--mono);font-size:8px;font-weight:700;padding:2px 7px;border-radius:3px}
+
+/* ── COMP POSITIONING ── */
+.cp-tbl{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11px}
+.cp-tbl th{background:var(--bg3);color:var(--dim);font-size:9px;text-transform:uppercase;letter-spacing:.8px;padding:9px 12px;border:1px solid var(--border);text-align:center}
+.cp-tbl td{padding:9px 12px;border:1px solid var(--border);text-align:center}
+.cp-tbl tr.plnt td{background:var(--purple-dim);color:var(--yellow);font-weight:700}
+.r-hi{color:var(--green);font-weight:700}.r-med{color:var(--amber);font-weight:700}.r-lo{color:var(--red);font-weight:700}
+
+/* ── STAT GRID ── */
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px}
+.stat-lbl{font-family:var(--mono);font-size:9px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.stat-val{font-family:var(--mono);font-weight:700;font-size:17px;color:var(--text)}
+.stat-sub{font-size:9.5px;color:var(--muted);margin-top:3px;font-family:var(--mono)}
+
+/* ── FOOTBALL FIELD ── */
+.ff-note{font-family:var(--mono);font-size:10px;color:var(--dim);text-align:center;margin-top:8px}
+
+/* ── DUPONT TREE ── */
+.dp-tree{font-family:var(--mono);font-size:11px}
+.dp-level{display:flex;justify-content:center;gap:0;margin-bottom:0}
+.dp-node{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:12px 16px;text-align:center;flex:1;margin:4px;position:relative;transition:border-color .2s}
+.dp-node:hover{border-color:var(--purple)}
+.dp-node-lbl{font-size:9px;color:var(--dim);text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px}
+.dp-node-val{font-weight:700;font-size:14px}
+.dp-node-yr{font-size:9px;color:var(--dim);margin-top:2px}
+.dp-root .dp-node-val{font-size:18px;color:var(--yellow)}
+.dp-connector{display:flex;justify-content:center;align-items:center;height:20px;color:var(--dim);font-size:11px}
+.dp-row{display:grid;gap:8px;margin:4px}
+
+/* ── TORNADO ── */
+.tornado-bar{display:flex;align-items:center;margin-bottom:8px;font-family:var(--mono);font-size:10px}
+.tornado-lbl{width:160px;text-align:right;padding-right:10px;color:var(--dim);font-size:9.5px}
+.tornado-track{flex:1;position:relative;height:24px;display:flex;align-items:center}
+.tornado-center{position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--border2);z-index:0}
+.tornado-neg{position:absolute;right:50%;height:18px;border-radius:3px 0 0 3px;transition:width .8s ease}
+.tornado-pos{position:absolute;left:50%;height:18px;border-radius:0 3px 3px 0;transition:width .8s ease}
+.tornado-val-neg{position:absolute;right:0;transform:translateX(-4px);font-size:9px;color:var(--text);white-space:nowrap}
+.tornado-val-pos{position:absolute;left:0;transform:translateX(4px);font-size:9px;color:var(--text);white-space:nowrap}
+
+/* ── PROGRESS BAR ── */
+.prog-bar{height:8px;background:var(--bg3);border-radius:4px;overflow:hidden;margin-top:4px}
+.prog-fill{height:100%;border-radius:4px;transition:width .8s ease}
+
+/* Color-blind friendly palette */
+.cb-1{background:#2166ac}.cb-2{background:#4dac26}.cb-3{background:#d01c8b}.cb-4{background:#f1a340}.cb-5{background:#018571}.cb-6{background:#7b2fff}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div id="hdr">
+  <div class="hdr-left">
+    <div class="hdr-logo">🪐 Planet Fitness</div>
+    <div class="hdr-ticker">NYSE: PLNT</div>
+    <div class="hdr-sep"></div>
+    <div class="hdr-sector">Consumer Cyclical · Health &amp; Fitness Franchising</div>
+  </div>
+  <div class="hdr-right">
+    <div class="hdr-price">$48.40</div>
+    <div class="hdr-item"><b>$39.62 – $83.96</b><span>52-Week Range</span></div>
+    <div class="hdr-item"><b>May 11, 2026</b><span>Report Date</span></div>
+    <div class="hdr-item"><b>Ean Chuang · Elzana Kunovac · Olivia Dinh · Zeena Atieh</b><span>The Financial Modelers</span></div>
+  </div>
+</div>
+
+<!-- MAIN NAV -->
+<div id="nav">
+  <div class="ntab on" onclick="switchTab('overview',this)">Overview</div>
+  <div class="ntab" onclick="switchTab('financials',this)">Financials</div>
+  <div class="ntab" onclick="switchTab('forecast',this)">Forecast &amp; Valuation</div>
+  <div class="ntab" onclick="switchTab('statistics',this)">Statistics</div>
+  <div class="ntab" onclick="switchTab('analysis',this)">Business Analysis</div>
+</div>
+
+<!-- ═══════════════════ TAB 1: OVERVIEW ═══════════════════ -->
+<div id="tab-overview" class="panel on">
+
+  <!-- KPI CARDS -->
+  <div class="g4" style="margin-bottom:20px">
+    <div class="kpi">
+      <div class="kpi-lbl">Current Price</div>
+      <div class="kpi-val">$48.40</div>
+      <div class="kpi-sub up">▲ +22.2% vs 52-Week Low</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Market Cap</div>
+      <div class="kpi-val">$4.04B</div>
+      <div class="kpi-sub neu">83.5M diluted shares</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">52-Week Range</div>
+      <div class="kpi-val" style="font-size:16px;margin-top:5px">$39.62 – $83.96</div>
+      <div class="kpi-sub neu">Current at 20th percentile</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Analyst Consensus</div>
+      <div style="margin-top:8px"><span class="badge b-buy" style="font-size:12px;padding:5px 14px">MODERATE BUY</span></div>
+      <div class="kpi-sub up" style="margin-top:8px">PT: $60.84 · +25.7% upside</div>
+    </div>
+  </div>
+
+  <!-- CHARTS ROW -->
+  <div class="g2" style="margin-bottom:20px">
+    <div class="cw">
+      <div class="cw-hd">Revenue by Business Segment — FY2025</div>
+      <div class="ch" style="height:220px"><canvas id="ch-seg"></canvas></div>
+    </div>
+    <div class="cw">
+      <div class="cw-hd">Revenue by Geography (%)</div>
+      <div class="ch" style="height:220px"><canvas id="ch-geo"></canvas></div>
+    </div>
+  </div>
+
+  <!-- TIMELINE -->
+  <div class="cw" style="margin-bottom:20px">
+    <div class="cw-hd">Key Corporate Events — 2021–2025</div>
+    <div class="tl" style="padding-top:8px">
+      <div class="tl-item"><div class="tl-dot"></div><div><div class="tl-yr">FY2021 · Post-COVID Recovery</div><div class="tl-title">Revenue Rebounds to $587M</div><div class="tl-desc">Membership re-enrollment surged post-pandemic. EBITDA margin recovered to 35.1%. Franchise model proved resilient — franchisees bore location-level losses while corporate royalty streams remained stable.</div></div></div>
+      <div class="tl-item"><div class="tl-dot"></div><div><div class="tl-yr">FY2022 · ~$425M Acquisition Wave</div><div class="tl-title">Franchisee Cluster Acquisitions; Revenue +59.6% to $937M</div><div class="tl-desc">Acquired multiple corporate-operated franchisee clusters to strengthen regional density. Net debt increased to $1.59B to fund expansion. Goodwill tripled to $703M from $229M.</div></div></div>
+      <div class="tl-item"><div class="tl-dot"></div><div><div class="tl-yr">FY2023 · 2,500+ Location Milestone</div><div class="tl-title">Digital App Overhaul; International Acceleration</div><div class="tl-desc">Crossed 2,500 domestic club milestone. Digital app relaunch expanded at-home workout library. Accelerated franchise expansion into Canada, Mexico, and Australia. Revenue hit $1.07B.</div></div></div>
+      <div class="tl-item"><div class="tl-dot"></div><div><div class="tl-yr">FY2024 · CEO Transition</div><div class="tl-title">Colleen Keating Appointed; $300M Buyback</div><div class="tl-desc">Colleen Keating (ex-First Watch CEO) replaced Chris Rondeau. Strategy pivoted toward Black Card upsell and digital retention. $300M share repurchase reduced diluted count. $800M debt refinancing completed.</div></div></div>
+      <div class="tl-item" style="margin-bottom:0"><div class="tl-dot"></div><div><div class="tl-yr">FY2025 · Record Performance</div><div class="tl-title">2,896 Clubs · Revenue $1.32B · EBITDA Margin 41.6%</div><div class="tl-desc">181 net new club openings. 6.7% system-wide same-club sales growth. $500M share buyback. $750M debt refinancing. EBITDA at $550M — 18pp above the industry average of 20–25%.</div></div></div>
+    </div>
+  </div>
+
+  <!-- MOAT + CEO -->
+  <div class="g2" style="margin-bottom:20px">
+    <div class="card">
+      <div class="sec-title" style="font-size:13px">Economic Moat Assessment</div>
+      <div class="moat-grid">
+        <div class="moat-card">
+          <div class="moat-lbl">Scale Advantage</div>
+          <div class="moat-rating strong">Strong</div>
+          <div class="moat-desc">National advertising fund pools ~$88M/yr. Bulk purchasing saves $80K–$120K per location. 2,896 locations create near-irreplicable density.</div>
+        </div>
+        <div class="moat-card">
+          <div class="moat-lbl">Pricing Power</div>
+          <div class="moat-rating moderate">Moderate</div>
+          <div class="moat-desc">$10/mo entry is $5–$10 below budget peers. Black Card at ~$25/mo adds leverage, but upward pricing risk could alienate core base.</div>
+        </div>
+        <div class="moat-card">
+          <div class="moat-lbl">Network Effects</div>
+          <div class="moat-rating moderate">Moderate</div>
+          <div class="moat-desc">Cross-location Black Card access creates indirect network value. Larger footprint makes the membership more useful — reinforcing retention.</div>
+        </div>
+        <div class="moat-card">
+          <div class="moat-lbl">Switching Costs</div>
+          <div class="moat-rating weak">Weak</div>
+          <div class="moat-desc">Month-to-month memberships easy to cancel. No equipment lock-in. 35% annual churn reflects low retention friction vs. studio peers.</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div style="display:flex;align-items:flex-start;gap:18px;margin-bottom:12px">
+        <img src="data:image/jpeg;base64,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" alt="Colleen Keating" style="width:90px;height:90px;border-radius:50%;object-fit:cover;border:2px solid var(--purple);flex-shrink:0"/>
+        <div>
+          <div class="ceo-name">Colleen Keating</div>
+          <div class="ceo-meta">Chief Executive Officer · Tenure since 2024 · Former CEO, First Watch Restaurants</div>
+        </div>
+      </div>
+      <div class="ceo-text">Franchise operations specialist with deep expertise scaling consumer brands through franchise networks. Replaced Chris Rondeau; shifted strategy toward membership quality over pure count growth. Prioritizes digital engagement, margin expansion, and disciplined capital allocation through buybacks rather than dividends. Asset-light structure allows excess cash to be reinvested into long-term growth initiatives.</div>
+      <div style="font-size:11px;color:var(--dim);line-height:1.7;padding:10px 14px;background:var(--bg3);border-radius:8px;border-left:3px solid var(--yellow);margin-top:4px"><b style="color:var(--yellow)">Why Analytically Interesting:</b> Planet Fitness is analytically interesting because of its franchise-heavy, asset-light business model, which supports rapid expansion, low capital expenditures, and high profitability. Operating costs are significantly lower than industry competitors — EBITDA of 41.6% is almost 18% higher than the industry average of ~20–25%.</div>
+      <div class="priority-hd">3 Strategic Priorities (per earnings calls)</div>
+      <div class="priority-item"><span class="priority-num">01</span><span>Accelerate domestic &amp; international franchise location expansion toward a long-term target of 4,000+ clubs globally</span></div>
+      <div class="priority-item"><span class="priority-num">02</span><span>Increase Black Card membership penetration to drive higher ARPU and stronger recurring revenue stability</span></div>
+      <div class="priority-item"><span class="priority-num">03</span><span>Deepen digital fitness &amp; mobile app engagement to reduce ~35% annual churn and improve retention economics</span></div>
+    </div>
+  </div>
+
+  <!-- MACRO TABLE -->
+  <div class="cw">
+    <div class="cw-hd">Macro Factors — Tailwinds &amp; Headwinds</div>
+    <table class="macro-tbl">
+      <thead><tr><th>Factor</th><th>Type</th><th>Impact</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td>Consumer Fitness Spending Growth (7–9% CAGR)</td><td><span class="badge b-tail">Tailwind</span></td><td><span class="badge b-hi">High</span></td><td>Post-pandemic health consciousness permanently elevated gym demand. Global fitness market exceeds $100B and growing. Budget gyms structurally outperform across cycles.</td></tr>
+        <tr><td>Moderately Cyclical Industry — Discretionary Spending</td><td><span class="badge b-head">Headwind</span></td><td><span class="badge b-med">Medium</span></td><td>The fitness industry is moderately cyclical because gym memberships are discretionary consumer spending and can decline during economic downturns. This is reflected in a 35% annual churn rate — members cancel easily when finances tighten. PLNT's $10/mo price partially offsets this risk vs. premium gym peers.</td></tr>
+        <tr><td>Rising Interest Rates / Franchise Financing Costs</td><td><span class="badge b-head">Headwind</span></td><td><span class="badge b-hi">High</span></td><td>Higher borrowing costs constrain franchisee capital for new club builds. Slows location pipeline and debt refinancing economics. Key risk to 4,000-club expansion target.</td></tr>
+        <tr><td>US Inflation / Consumer Wallet Pressure</td><td><span class="badge b-tail">Tailwind</span></td><td><span class="badge b-med">Medium</span></td><td>Budget-tier gyms benefit from consumer downtrading. $10/mo memberships are recession-resilient vs. $150/mo boutique studio alternatives.</td></tr>
+        <tr><td>China Tariffs on Equipment</td><td><span class="badge b-head">Headwind</span></td><td><span class="badge b-med">Medium</span></td><td>Internationally-sourced equipment exposes franchisees to COGS inflation. Bulk purchasing partially offsets but does not eliminate exposure to tariff escalation.</td></tr>
+        <tr><td>Aging US Population (50–70 Cohort)</td><td><span class="badge b-tail">Tailwind</span></td><td><span class="badge b-med">Medium</span></td><td>Growing 50–70 age cohort gravitates toward machine-based, low-impact workouts — perfectly aligned with Planet Fitness's equipment format and Judgement Free Zone culture.</td></tr>
+        <tr><td>Digital Fitness Competition (Peloton, Apple Fitness+)</td><td><span class="badge b-head">Headwind</span></td><td><span class="badge b-med">Medium</span></td><td>At-home digital platforms shift portions of fitness demand away from physical gyms. App investment is critical to PLNT competing for the same consumer wellness dollar.</td></tr>
+        <tr><td>Minimum Wage Legislation</td><td><span class="badge b-head">Headwind</span></td><td><span class="badge b-med">Medium</span></td><td>State and local minimum wage increases raise franchisee staffing costs across all 50 states. PLNT partially insulated as costs are borne by franchisees, not the corporate entity.</td></tr>
+        <tr><td>Energy Costs (24-Hour Operations)</td><td><span class="badge b-head">Headwind</span></td><td><span class="badge b-lo">Low</span></td><td>Round-the-clock operations plus tanning, massage, and vending amenities create above-average energy footprints facing rising electricity prices and growing ESG regulatory pressure.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+<!-- ═══════════════════ TAB 2: FINANCIALS ═══════════════════ -->
+<div id="tab-financials" class="panel">
+  <div class="snav">
+    <div class="stab on" onclick="switchSub('fin','is',this)">Income Statement</div>
+    <div class="stab" onclick="switchSub('fin','bs',this)">Balance Sheet</div>
+    <div class="stab" onclick="switchSub('fin','cf',this)">Cash Flows</div>
+    <div class="stab" onclick="switchSub('fin','kpi',this)">KPI / Revenue</div>
+    <div class="stab" onclick="switchSub('fin','ratios',this)">Ratios &amp; DuPont</div>
+  </div>
+
+  <!-- INCOME STATEMENT -->
+  <div id="fin-is" class="spanel on">
+    <div class="tbl-wrap" style="margin-bottom:20px">
+      <div class="tbl-scroll">
+      <table class="tbl">
+        <thead><tr>
+          <th style="min-width:220px">$ thousands</th><th>FY2021</th><th>FY2022</th><th>FY2023</th><th>FY2024</th><th>FY2025</th>
+          <th class="sep proj">FY2026E</th><th class="proj">FY2027E</th><th class="proj">FY2028E</th><th class="proj">FY2029E</th><th class="proj">FY2030E</th>
+        </tr></thead>
+        <tbody>
+          <tr><td>Revenue</td><td>$587,023</td><td>$936,772</td><td>$1,071,326</td><td>$1,181,654</td><td>$1,324,144</td><td class="proj sep">$1,495,480</td><td class="proj">$1,638,177</td><td class="proj">$1,783,595</td><td class="proj">$1,961,872</td><td class="proj">$2,178,915</td></tr>
+          <tr><td>Cost of Revenue</td><td>($100,993)</td><td>($177,200)</td><td>($190,026)</td><td>($197,122)</td><td>($230,308)</td><td class="proj sep">($258,875)</td><td class="proj">($280,384)</td><td class="proj">($303,480)</td><td class="proj">($333,183)</td><td class="proj">($369,990)</td></tr>
+          <tr style="font-weight:700"><td>Gross Profit</td><td>$486,030</td><td>$759,572</td><td>$881,300</td><td>$984,532</td><td>$1,093,836</td><td class="proj sep">$1,236,605</td><td class="proj">$1,357,793</td><td class="proj">$1,480,115</td><td class="proj">$1,628,689</td><td class="proj">$1,808,925</td></tr>
+          <tr><td style="color:var(--muted);font-size:10px">Gross Margin %</td><td style="color:var(--muted)">82.8%</td><td style="color:var(--muted)">81.1%</td><td style="color:var(--muted)">82.3%</td><td style="color:var(--muted)">83.3%</td><td style="color:var(--muted)">82.6%</td><td class="proj sep" style="color:var(--muted)">82.7%</td><td class="proj" style="color:var(--muted)">82.9%</td><td class="proj" style="color:var(--muted)">83.0%</td><td class="proj" style="color:var(--muted)">83.1%</td><td class="proj" style="color:var(--muted)">83.2%</td></tr>
+          <tr><td>SG&amp;A</td><td>($94,540)</td><td>($114,853)</td><td>($124,930)</td><td>($129,146)</td><td>($137,634)</td><td class="proj sep">($149,548)</td><td class="proj">($157,736)</td><td class="proj">($165,100)</td><td class="proj">($175,039)</td><td class="proj">($186,950)</td></tr>
+          <tr><td>Depreciation &amp; Amortization</td><td>($62,800)</td><td>($124,022)</td><td>($149,413)</td><td>($160,346)</td><td>($155,785)</td><td class="proj sep">($157,464)</td><td class="proj">($160,415)</td><td class="proj">($165,043)</td><td class="proj">($171,649)</td><td class="proj">($178,416)</td></tr>
+          <tr><td>Nat'l Advertising Fund Expense</td><td>($59,442)</td><td>($66,116)</td><td>($70,095)</td><td>($79,009)</td><td>($87,580)</td><td class="proj sep">($98,780)</td><td class="proj">($108,120)</td><td class="proj">($117,717)</td><td class="proj">($129,484)</td><td class="proj">($143,808)</td></tr>
+          <tr><td>Other (Gain)/Loss, net</td><td>$15,137</td><td>$5,081</td><td>$10,379</td><td>$1,326</td><td>($385)</td><td class="proj sep">—</td><td class="proj">—</td><td class="proj">—</td><td class="proj">—</td><td class="proj">—</td></tr>
+          <tr style="font-weight:700"><td>EBIT (Operating Income)</td><td>$143,395</td><td>$230,078</td><td>$272,864</td><td>$324,198</td><td>$394,677</td><td class="proj sep">$560,145</td><td class="proj">$640,146</td><td class="proj">$736,898</td><td class="proj">$854,428</td><td class="proj">$993,024</td></tr>
+          <tr><td style="color:var(--muted);font-size:10px">Operating Margin %</td><td style="color:var(--muted)">24.4%</td><td style="color:var(--muted)">24.6%</td><td style="color:var(--muted)">25.5%</td><td style="color:var(--muted)">27.4%</td><td style="color:var(--muted)">29.8%</td><td class="proj sep" style="color:var(--muted)">37.5%</td><td class="proj" style="color:var(--muted)">39.1%</td><td class="proj" style="color:var(--muted)">41.3%</td><td class="proj" style="color:var(--muted)">43.5%</td><td class="proj" style="color:var(--muted)">45.6%</td></tr>
+          <tr><td style="color:var(--muted);font-size:10px">EBITDA</td><td style="color:var(--muted)">$206,195</td><td style="color:var(--muted)">$354,100</td><td style="color:var(--muted)">$422,277</td><td style="color:var(--muted)">$484,544</td><td style="color:var(--muted)">$550,462</td><td class="proj sep" style="color:var(--muted)">$717,608</td><td class="proj" style="color:var(--muted)">$800,561</td><td class="proj" style="color:var(--muted)">$901,940</td><td class="proj" style="color:var(--muted)">$1,026,077</td><td class="proj" style="color:var(--muted)">$1,171,440</td></tr>
+          <tr><td style="color:var(--muted);font-size:10px">EBITDA Margin %</td><td style="color:var(--muted)">35.1%</td><td style="color:var(--muted)">37.8%</td><td style="color:var(--muted)">39.4%</td><td style="color:var(--muted)">41.0%</td><td style="color:var(--muted)">41.6%</td><td class="proj sep" style="color:var(--muted)">48.0%</td><td class="proj" style="color:var(--muted)">48.9%</td><td class="proj" style="color:var(--muted)">50.6%</td><td class="proj" style="color:var(--muted)">52.3%</td><td class="proj" style="color:var(--muted)">53.8%</td></tr>
+          <tr><td>Interest Expense</td><td>($81,211)</td><td>($88,628)</td><td>($86,576)</td><td>($100,037)</td><td>($108,244)</td><td class="proj sep">($88,118)</td><td class="proj">($94,709)</td><td class="proj">($101,792)</td><td class="proj">($109,403)</td><td class="proj">($117,579)</td></tr>
+          <tr><td>Interest Income</td><td>$878</td><td>$5,005</td><td>$17,741</td><td>$23,115</td><td>$22,999</td><td class="proj sep">—</td><td class="proj">—</td><td class="proj">—</td><td class="proj">—</td><td class="proj">—</td></tr>
+          <tr><td>Income Before Taxes (EBT)</td><td>$51,960</td><td>$161,438</td><td>$207,541</td><td>$246,728</td><td>$308,978</td><td class="proj sep">$648,263</td><td class="proj">$734,855</td><td class="proj">$838,689</td><td class="proj">$963,831</td><td class="proj">$1,119,643</td></tr>
+          <tr><td>Income Tax Provision</td><td>($5,659)</td><td>($50,515)</td><td>($58,512)</td><td>($68,443)</td><td>($85,874)</td><td class="proj sep">($113,486)</td><td class="proj">($128,600)</td><td class="proj">($146,771)</td><td class="proj">($168,670)</td><td class="proj">($195,886)</td></tr>
+          <tr style="font-weight:700"><td>Net Income</td><td>$46,122</td><td>$110,456</td><td>$147,035</td><td>$174,243</td><td>$220,264</td><td class="proj sep">$534,777</td><td class="proj">$606,255</td><td class="proj">$691,918</td><td class="proj">$795,161</td><td class="proj">$923,757</td></tr>
+          <tr><td style="color:var(--muted);font-size:10px">Net Margin %</td><td style="color:var(--muted)">7.9%</td><td style="color:var(--muted)">11.8%</td><td style="color:var(--muted)">13.7%</td><td style="color:var(--muted)">14.7%</td><td style="color:var(--muted)">16.6%</td><td class="proj sep" style="color:var(--muted)">35.8%</td><td class="proj" style="color:var(--muted)">37.0%</td><td class="proj" style="color:var(--muted)">38.8%</td><td class="proj" style="color:var(--muted)">40.5%</td><td class="proj" style="color:var(--muted)">42.4%</td></tr>
+          <tr><td>EPS — Basic</td><td>$0.51</td><td>$1.18</td><td>$1.63</td><td>$2.01</td><td>$2.62</td><td class="proj sep">$4.70</td><td class="proj">$5.52</td><td class="proj">$6.50</td><td class="proj">$7.79</td><td class="proj">$9.49</td></tr>
+          <tr><td>Shares Outstanding — Basic (000s)</td><td>83,296</td><td>84,137</td><td>84,896</td><td>85,621</td><td>83,519</td><td class="proj sep">82,500</td><td class="proj">81,100</td><td class="proj">80,000</td><td class="proj">78,400</td><td class="proj">77,200</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="cw"><div class="cw-hd">Revenue ($M) &amp; EBITDA Margin % — Historical + Forecast</div><div class="ch" style="height:230px"><canvas id="ch-rev-ebitda"></canvas></div></div>
+      <div class="cw"><div class="cw-hd">Margin Trends — Gross / Operating / Net</div><div class="ch" style="height:230px"><canvas id="ch-margins"></canvas></div></div>
+    </div>
+  </div>
+
+  <!-- BALANCE SHEET -->
+  <div id="fin-bs" class="spanel">
+    <div class="tbl-wrap" style="margin-bottom:20px">
+      <div class="tbl-scroll">
+      <table class="tbl">
+        <thead><tr><th style="min-width:260px">$ thousands</th><th>FY2021</th><th>FY2022</th><th>FY2023</th><th>FY2024</th><th>FY2025</th></tr></thead>
+        <tbody>
+          <tr><td colspan="6" style="background:var(--bg3);color:var(--yellow);font-family:var(--mono);font-size:9px;padding:8px 12px;letter-spacing:1px;text-transform:uppercase">Assets</td></tr>
+          <tr><td>Cash &amp; Equivalents</td><td>$545,909</td><td>$409,840</td><td>$275,842</td><td>$293,150</td><td>$345,652</td></tr>
+          <tr><td>Short-Term Marketable Securities</td><td>—</td><td>—</td><td>$74,901</td><td>$114,163</td><td>$106,761</td></tr>
+          <tr><td>Accounts Receivable</td><td>$27</td><td>$46,242</td><td>$41,890</td><td>$77,145</td><td>$70,431</td></tr>
+          <tr><td>Inventory</td><td>$1,155</td><td>$5,266</td><td>$4,677</td><td>$6,146</td><td>$7,581</td></tr>
+          <tr><td>Prepaid Expenses</td><td>$12,869</td><td>$11,078</td><td>$13,842</td><td>$21,499</td><td>$24,605</td></tr>
+          <tr style="font-weight:600"><td>Total Current Assets</td><td>$662,414</td><td>$555,531</td><td>$471,817</td><td>$588,019</td><td>$658,386</td></tr>
+          <tr><td>PP&amp;E, net</td><td>$173,687</td><td>$348,820</td><td>$390,405</td><td>$423,991</td><td>$466,747</td></tr>
+          <tr><td>Goodwill</td><td>$228,569</td><td>$702,690</td><td>$717,502</td><td>$720,633</td><td>$712,450</td></tr>
+          <tr><td>Intangible Assets, net</td><td>$200,937</td><td>$417,067</td><td>$372,507</td><td>$323,318</td><td>$286,409</td></tr>
+          <tr><td>Right-of-Use Assets, net</td><td>$190,330</td><td>$346,937</td><td>$381,010</td><td>$395,174</td><td>$409,320</td></tr>
+          <tr><td>Deferred Tax Assets</td><td>$539,264</td><td>$454,565</td><td>$504,188</td><td>$470,197</td><td>$406,724</td></tr>
+          <tr style="font-weight:700"><td>Total Assets</td><td>$2,015,983</td><td>$2,854,589</td><td>$2,969,693</td><td>$3,069,708</td><td>$3,103,395</td></tr>
+          <tr><td colspan="6" style="background:var(--bg3);color:var(--yellow);font-family:var(--mono);font-size:9px;padding:8px 12px;letter-spacing:1px;text-transform:uppercase">Liabilities</td></tr>
+          <tr><td>Accounts Payable</td><td>$27,892</td><td>$20,578</td><td>$23,788</td><td>$32,887</td><td>$39,683</td></tr>
+          <tr><td>Accrued Expenses</td><td>$51,714</td><td>$66,993</td><td>$66,299</td><td>$67,895</td><td>$75,371</td></tr>
+          <tr><td>Deferred Revenue (Current)</td><td>$28,351</td><td>$53,759</td><td>$59,591</td><td>$62,111</td><td>$58,593</td></tr>
+          <tr><td>Current Maturities of LTD</td><td>$17,500</td><td>$20,750</td><td>$20,750</td><td>$22,500</td><td>$23,875</td></tr>
+          <tr style="font-weight:600"><td>Total Current Liabilities</td><td>$176,610</td><td>$244,530</td><td>$251,329</td><td>$282,495</td><td>$312,490</td></tr>
+          <tr><td>Long-Term Debt, net</td><td>$1,665,273</td><td>$1,978,131</td><td>$1,962,874</td><td>$2,148,029</td><td>$2,458,379</td></tr>
+          <tr><td>Lease Liabilities (LT)</td><td>$197,682</td><td>$341,843</td><td>$381,589</td><td>$405,324</td><td>$419,120</td></tr>
+          <tr style="font-weight:700"><td>Total Liabilities</td><td>$2,658,828</td><td>$3,066,150</td><td>$3,088,684</td><td>$3,285,081</td><td>$3,586,773</td></tr>
+          <tr><td colspan="6" style="background:var(--bg3);color:var(--yellow);font-family:var(--mono);font-size:9px;padding:8px 12px;letter-spacing:1px;text-transform:uppercase">Stockholders' Equity (Deficit)</td></tr>
+          <tr><td>Accumulated Deficit</td><td>($708,804)</td><td>($703,717)</td><td>($691,461)</td><td>($822,156)</td><td>($1,107,429)</td></tr>
+          <tr style="font-weight:700"><td>Total Stockholders' Deficit</td><td>($642,845)</td><td>($211,561)</td><td>($118,991)</td><td>($215,373)</td><td>($483,378)</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+    <div class="cw"><div class="cw-hd">Total Assets vs Liabilities ($M)</div><div class="ch" style="height:260px"><canvas id="ch-bs"></canvas></div></div>
+  </div>
+
+  <!-- CASH FLOWS -->
+  <div id="fin-cf" class="spanel">
+    <div class="tbl-wrap" style="margin-bottom:20px">
+      <div class="tbl-scroll">
+      <table class="tbl">
+        <thead><tr><th style="min-width:280px">$ thousands</th><th>FY2021</th><th>FY2022</th><th>FY2023</th><th>FY2024</th><th>FY2025</th></tr></thead>
+        <tbody>
+          <tr><td colspan="6" style="background:var(--bg3);color:var(--yellow);font-family:var(--mono);font-size:9px;padding:8px 12px;letter-spacing:1px;text-transform:uppercase">Operating Activities</td></tr>
+          <tr><td>Net Income</td><td>$46,122</td><td>$110,456</td><td>$147,035</td><td>$174,243</td><td>$220,264</td></tr>
+          <tr><td>Depreciation &amp; Amortization</td><td>$62,800</td><td>$124,022</td><td>$149,413</td><td>$160,346</td><td>$155,785</td></tr>
+          <tr><td>Equity-Based Compensation</td><td>$8,805</td><td>$8,068</td><td>$7,906</td><td>$8,913</td><td>$12,333</td></tr>
+          <tr><td>Deferred Tax Expense</td><td>$1,528</td><td>$48,618</td><td>$51,189</td><td>$55,689</td><td>$63,876</td></tr>
+          <tr><td>Changes in Working Capital</td><td>$24,639</td><td>($34,526)</td><td>$1,150</td><td>($28,670)</td><td>($6,463)</td></tr>
+          <tr style="font-weight:700"><td>Net Cash from Operations (CFO)</td><td>$189,289</td><td>$240,207</td><td>$330,254</td><td>$343,873</td><td>$418,421</td></tr>
+          <tr><td colspan="6" style="background:var(--bg3);color:var(--yellow);font-family:var(--mono);font-size:9px;padding:8px 12px;letter-spacing:1px;text-transform:uppercase">Investing Activities</td></tr>
+          <tr><td>Capital Expenditures (CapEx)</td><td>($54,074)</td><td>($100,057)</td><td>($135,986)</td><td>($155,061)</td><td>($163,670)</td></tr>
+          <tr><td>Acquisitions of Franchisees</td><td>($1,888)</td><td>($424,940)</td><td>($43,264)</td><td>—</td><td>—</td></tr>
+          <tr><td>Marketable Securities (net)</td><td>—</td><td>—</td><td>($122,795)</td><td>($51,751)</td><td>($14,564)</td></tr>
+          <tr><td>Proceeds from Club Sales</td><td>—</td><td>$20,820</td><td>—</td><td>—</td><td>$21,626</td></tr>
+          <tr style="font-weight:700"><td>Net Cash Used in Investing (CFI)</td><td>($90,916)</td><td>($506,566)</td><td>($339,991)</td><td>($208,711)</td><td>($160,164)</td></tr>
+          <tr><td colspan="6" style="background:var(--bg3);color:var(--yellow);font-family:var(--mono);font-size:9px;padding:8px 12px;letter-spacing:1px;text-transform:uppercase">Financing Activities</td></tr>
+          <tr><td>Long-Term Debt Issued</td><td>—</td><td>$900,000</td><td>—</td><td>$800,000</td><td>$750,000</td></tr>
+          <tr><td>Long-Term Debt Repaid</td><td>($17,500)</td><td>($724,813)</td><td>($20,749)</td><td>($608,688)</td><td>($431,562)</td></tr>
+          <tr><td>Share Repurchases</td><td>—</td><td>($94,315)</td><td>($125,030)</td><td>($300,205)</td><td>($500,373)</td></tr>
+          <tr style="font-weight:700"><td>Net Cash from Financing (CFF)</td><td>($10,246)</td><td>$135,725</td><td>($141,417)</td><td>($104,995)</td><td>($198,095)</td></tr>
+          <tr style="font-weight:700;background:var(--purple-dim)"><td style="color:var(--yellow)">Free Cash Flow (CFO – CapEx)</td><td class="pos">$135,215</td><td class="pos">$140,150</td><td class="pos">$194,268</td><td class="pos">$188,812</td><td class="pos">$254,751</td></tr>
+          <tr><td style="color:var(--muted);font-size:10px">FCF Margin %</td><td style="color:var(--muted)">23.0%</td><td style="color:var(--muted)">15.0%</td><td style="color:var(--muted)">18.1%</td><td style="color:var(--muted)">16.0%</td><td style="color:var(--muted)">19.2%</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+    <div class="cw"><div class="cw-hd">FCF Bridge — Operating Cash vs CapEx vs Free Cash Flow ($M)</div><div class="ch" style="height:260px"><canvas id="ch-fcf"></canvas></div></div>
+  </div>
+
+  <!-- KPI / REVENUE -->
+  <div id="fin-kpi" class="spanel">
+    <div class="g2" style="margin-bottom:20px">
+      <div class="cw"><div class="cw-hd">Revenue by Estimated Segment ($M)</div><div class="ch" style="height:250px"><canvas id="ch-seg-hist"></canvas></div></div>
+      <div class="cw"><div class="cw-hd">YoY Revenue Growth Rate (%)</div><div class="ch" style="height:250px"><canvas id="ch-rev-growth"></canvas></div></div>
+    </div>
+    <div class="g4">
+      <div class="stat-card"><div class="stat-lbl">Total Members</div><div class="stat-val">20.8M</div><div class="stat-sub">Across 2,896 clubs</div></div>
+      <div class="stat-card"><div class="stat-lbl">Franchise %</div><div class="stat-val">~90%</div><div class="stat-sub">Asset-light model</div></div>
+      <div class="stat-card"><div class="stat-lbl">Royalty Rate</div><div class="stat-val">7.0%</div><div class="stat-sub">Of member revenue</div></div>
+      <div class="stat-card"><div class="stat-lbl">Black Card Mix</div><div class="stat-val">~60%</div><div class="stat-sub">Of membership base</div></div>
+      <div class="stat-card"><div class="stat-lbl">Rev / Club</div><div class="stat-val">$456K</div><div class="stat-sub">FY2025 system avg</div></div>
+      <div class="stat-card"><div class="stat-lbl">US Market Share</div><div class="stat-val">~27%</div><div class="stat-sub">~80% value segment</div></div>
+      <div class="stat-card"><div class="stat-lbl">ARPU (Est.)</div><div class="stat-val">$187</div><div class="stat-sub">Annual per member</div></div>
+      <div class="stat-card"><div class="stat-lbl">Net New Clubs</div><div class="stat-val">181</div><div class="stat-sub">FY2025 openings</div></div>
+    </div>
+  </div>
+
+  <!-- RATIOS & DUPONT -->
+  <div id="fin-ratios" class="spanel">
+    <div class="g2" style="margin-bottom:20px">
+      <div class="card">
+        <div class="card-hd">Profitability</div>
+        <table class="tbl"><thead><tr><th>Metric</th><th>FY2023</th><th>FY2024</th><th>FY2025</th><th>Flag</th></tr></thead>
+        <tbody>
+          <tr><td>Gross Margin %</td><td>82.3%</td><td>83.3%</td><td>82.6%</td><td><span class="badge b-lo">OK</span></td></tr>
+          <tr><td>EBITDA Margin %</td><td>39.4%</td><td>41.0%</td><td>41.6%</td><td><span class="badge b-lo">OK</span></td></tr>
+          <tr><td>Operating Margin %</td><td>25.5%</td><td>27.4%</td><td>29.8%</td><td><span class="badge b-lo">OK</span></td></tr>
+          <tr><td>Net Margin %</td><td>13.7%</td><td>14.7%</td><td>16.6%</td><td><span class="badge b-lo">OK</span></td></tr>
+          <tr><td>Return on Equity (ROE)</td><td>-127.1%</td><td>-80.9%</td><td>-45.6%</td><td><span class="badge b-hi">Neg Equity</span></td></tr>
+          <tr><td>ROIC</td><td>11.0%</td><td>12.0%</td><td>14.0%</td><td><span class="badge b-lo">OK</span></td></tr>
+          <tr><td>Asset Turnover</td><td>2.27x</td><td>0.38x</td><td>0.43x</td><td><span class="badge b-med">⚠ FY23 Anomaly</span></td></tr>
+          <tr><td>ROA (Asset Turnover proxy)</td><td>2.27x</td><td>0.38x</td><td>0.43x</td><td><span class="badge b-med">⚠ FY23 Anomaly</span></td></tr>
+        </tbody></table>
+      </div>
+      <div class="card">
+        <div class="card-hd">Leverage &amp; Liquidity</div>
+        <table class="tbl"><thead><tr><th>Metric</th><th>FY2023</th><th>FY2024</th><th>FY2025</th><th>Flag</th></tr></thead>
+        <tbody>
+          <tr><td>Net Debt / EBITDA</td><td>4.04x</td><td>3.87x</td><td>3.88x</td><td><span class="badge b-med">⚠ Near Limit</span></td></tr>
+          <tr><td>Debt / EBITDA (Gross)</td><td>4.65x</td><td>4.44x</td><td>4.51x</td><td><span class="badge b-med">⚠ Elevated</span></td></tr>
+          <tr><td>Debt/Equity (Debt-to-Equity)</td><td>-26.2x</td><td>-16.7x</td><td>-5.1x</td><td><span class="badge b-hi">Neg Equity</span></td></tr>
+          <tr><td>Interest Coverage (EBIT/Int.)</td><td class="neg">-3.15x</td><td class="neg">-3.24x</td><td class="neg">-3.65x</td><td><span class="badge b-hi">⚠ Distress Risk</span></td></tr>
+          <tr><td>Current Ratio</td><td>1.88x</td><td>2.08x</td><td>2.11x</td><td><span class="badge b-lo">OK</span></td></tr>
+          <tr><td>Quick Ratio</td><td>1.26x</td><td>1.31x</td><td>1.33x</td><td><span class="badge b-lo">OK</span></td></tr>
+        </tbody></table>
+      </div>
+      <div class="card">
+        <div class="card-hd">Efficiency</div>
+        <table class="tbl"><thead><tr><th>Metric</th><th>FY2023</th><th>FY2024</th><th>FY2025</th><th>Flag</th></tr></thead>
+        <tbody>
+          <tr><td>DSO — Days Sales Outstanding</td><td>14.3</td><td>23.8</td><td>19.4</td><td><span class="badge b-lo">OK</span></td></tr>
+          <tr><td>DPO — Days Payable Outstanding</td><td>45.7</td><td>60.9</td><td>62.9</td><td><span class="badge b-lo">OK</span></td></tr>
+          <tr><td>DIO — Days Inventory Outstanding</td><td>9.0</td><td>11.4</td><td>12.0</td><td><span class="badge b-lo">OK</span></td></tr>
+          <tr><td>Cash Conversion Cycle (CCC)</td><td>-22.4</td><td>-25.7</td><td>-31.5</td><td><span class="badge b-lo">Negative ✓</span></td></tr>
+          <tr><td>Asset Turnover</td><td>2.27x</td><td>0.38x</td><td>0.43x</td><td><span class="badge b-med">⚠ FY23 Anomaly</span></td></tr>
+          <tr><td>Receivables Turnover</td><td>25.6x</td><td>15.3x</td><td>18.8x</td><td><span class="badge b-lo">OK</span></td></tr>
+          <tr><td>Inventory Turnover</td><td>40.6x</td><td>32.1x</td><td>30.4x</td><td><span class="badge b-lo">OK</span></td></tr>
+        </tbody></table>
+      </div>
+      <div class="card">
+        <div class="card-hd">Fixed vs. Variable Costs (FY2025)</div>
+        <div style="font-size:11px;color:var(--dim);margin-bottom:10px">PLNT's franchise model shifts most variable costs to franchisees. Corporate costs are predominantly <b style="color:var(--text)">fixed</b>, enabling strong operating leverage.</div>
+        <table class="tbl"><thead><tr><th>Cost Line</th><th>Type</th><th>% of Rev</th></tr></thead>
+        <tbody>
+          <tr><td>SG&amp;A (Corporate)</td><td><span class="badge b-hi" style="font-size:8px">Fixed</span></td><td>10.4%</td></tr>
+          <tr><td>D&amp;A</td><td><span class="badge b-hi" style="font-size:8px">Fixed</span></td><td>11.8%</td></tr>
+          <tr><td>Nat'l Ad Fund</td><td><span class="badge b-med" style="font-size:8px">Semi-Fixed</span></td><td>6.6%</td></tr>
+          <tr><td>Cost of Revenue</td><td><span class="badge b-lo" style="font-size:8px">Variable</span></td><td>17.4%</td></tr>
+          <tr><td>Interest Expense</td><td><span class="badge b-hi" style="font-size:8px">Fixed</span></td><td>8.2%</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+    <div class="commentary">
+      <b>Ratio Commentary (Word Document):</b> Planet Fitness demonstrated strong profitability improvement over FY2021–2025 as recurring royalty revenue grew faster than operating expenses — EBITDA margin expanded from 31.5% to 41.6% due to operating leverage and the shift toward higher-margin franchise royalties. Net margin improved from 7.2% to 16.6% through stronger Black Card penetration, declining relative operating costs, and membership retention gains. CapEx as a percentage of revenue (~12–13%) declined as franchisees continued funding club-level investments, validating the asset-light model's scalability. The negative ROE reflects structural negative equity from aggressive share repurchases ($500M in FY2025 alone) — not an operational impairment; ROIC of 14.0% confirms strong returns on invested capital.
+    </div>
+    <div class="gap"></div>
+    <div class="sec-title">Level 3 DuPont Analysis — ROE = Net Margin × Asset Turnover × Equity Multiplier</div>
+    <div class="cw">
+      <div class="cw-hd">DuPont Decomposition (Year 1 = FY2023, Year 2 = FY2024, Year 3 = FY2025)</div>
+      <div id="dupont-tree" style="padding:8px 0"></div>
+    </div>
+    <div class="gap"></div>
+    <div class="sec-title">Tornado Chart — Sensitivity of Share Price to Key Assumptions (±10%)</div>
+    <div class="cw">
+      <div class="cw-hd">Impact on Share Price by ±10% Change in Each Assumption (Base: $82.01)</div>
+      <div id="tornado-wrap" style="padding:16px 0"></div>
+    </div>
+  </div>
+</div>
+<!-- ═══════════════════ TAB 3: FORECAST & VALUATION ═══════════════════ -->
+<div id="tab-forecast" class="panel">
+  <div class="snav">
+    <div class="stab on" onclick="switchSub('fcast','pt',this)">Price Target</div>
+    <div class="stab" onclick="switchSub('fcast','dcf',this)">DCF Model</div>
+    <div class="stab" onclick="switchSub('fcast','comps',this)">Comparables</div>
+    <div class="stab" onclick="switchSub('fcast','prec',this)">Precedents</div>
+  </div>
+
+  <!-- PRICE TARGET -->
+  <div id="fcast-pt" class="spanel on">
+    <div class="g2" style="margin-bottom:24px;align-items:start">
+      <!-- GAUGE -->
+      <div class="cw" style="text-align:center">
+        <div class="cw-hd">Analyst Sentiment Gauge</div>
+        <svg id="gauge-svg" viewBox="0 0 400 245" style="width:100%;max-width:440px;margin:0 auto;display:block">
+          <!-- Center:(200,210) r=165 stroke=62. Boundaries: 180,216,252,288,324,360deg -->
+          <path d="M 35 210 A 165 165 0 0 1 66.5 113"   fill="none" stroke="#7f1d1d" stroke-width="62" stroke-linecap="butt"/>
+          <path d="M 66.5 113 A 165 165 0 0 1 149 53.1" fill="none" stroke="#ef4444" stroke-width="62" stroke-linecap="butt"/>
+          <path d="M 149 53.1 A 165 165 0 0 1 251 53.1" fill="none" stroke="#f59e0b" stroke-width="62" stroke-linecap="butt"/>
+          <path d="M 251 53.1 A 165 165 0 0 1 333.5 113" fill="none" stroke="#84cc16" stroke-width="62" stroke-linecap="butt"/>
+          <path d="M 333.5 113 A 165 165 0 0 1 365 210"  fill="none" stroke="#16a34a" stroke-width="62" stroke-linecap="butt"/>
+          <!-- Ticks at zone boundaries -->
+          <line x1="66.5"  y1="113"  x2="88"  y2="132" stroke="#080c14" stroke-width="5"/>
+          <line x1="149"   y1="53.1" x2="158" y2="76"  stroke="#080c14" stroke-width="5"/>
+          <line x1="251"   y1="53.1" x2="242" y2="76"  stroke="#080c14" stroke-width="5"/>
+          <line x1="333.5" y1="113"  x2="312" y2="132" stroke="#080c14" stroke-width="5"/>
+          <!-- Labels ON the arc at r=155 (middle of stroke band) -->
+          <!-- STRONG SELL mid=198°: (52.6, 162.1) — rotated to follow arc -->
+          <text transform="rotate(-72, 46, 160)" x="46" y="155" text-anchor="middle" font-family="IBM Plex Mono" font-size="8.5" fill="#fff" font-weight="700">STRONG</text>
+          <text transform="rotate(-72, 46, 160)" x="46" y="166" text-anchor="middle" font-family="IBM Plex Mono" font-size="8.5" fill="#fff" font-weight="700">SELL</text>
+          <!-- SELL mid=234°: (108.9, 84.6) -->
+          <text transform="rotate(-36, 109, 85)" x="109" y="80" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#fff" font-weight="700">SELL</text>
+          <!-- HOLD mid=270°: (200, 55) — horizontal at top -->
+          <text x="200" y="52" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#fff" font-weight="800">HOLD</text>
+          <!-- BUY mid=306°: (291.1, 84.6) -->
+          <text transform="rotate(36, 291, 85)" x="291" y="80" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#fff" font-weight="700">BUY</text>
+          <!-- STRONG BUY mid=342°: (347.4, 162.1) -->
+          <text transform="rotate(72, 354, 160)" x="354" y="155" text-anchor="middle" font-family="IBM Plex Mono" font-size="8.5" fill="#fff" font-weight="700">STRONG</text>
+          <text transform="rotate(72, 354, 160)" x="354" y="166" text-anchor="middle" font-family="IBM Plex Mono" font-size="8.5" fill="#fff" font-weight="700">BUY</text>
+          <!-- Bottom edge labels -->
+          <text x="35"  y="230" text-anchor="middle" font-family="IBM Plex Mono" font-size="8" fill="#7f1d1d" font-weight="700">STRONG</text>
+          <text x="365" y="230" text-anchor="middle" font-family="IBM Plex Mono" font-size="8" fill="#16a34a" font-weight="700">STRONG</text>
+          <!-- Needle: straight up, rotate +36deg CW = BUY midpoint -->
+          <line id="gauge-needle" x1="200" y1="210" x2="200" y2="52"
+            stroke="#ffe600" stroke-width="4.5" stroke-linecap="round"
+            style="transform-origin:200px 210px;transform:rotate(0deg);transition:transform 1.5s cubic-bezier(.4,0,.2,1)"/>
+          <circle cx="200" cy="210" r="14" fill="#ffe600" stroke="#080c14" stroke-width="3"/>
+        </svg>
+        <div style="margin-top:12px">
+          <div style="font-family:var(--sans);font-weight:800;font-size:20px;color:var(--green)">MODERATE BUY</div>
+          <div style="font-family:var(--mono);font-size:12px;color:var(--dim);margin-top:5px">12-Month Price Target: <b style="color:var(--yellow)">$60.84</b></div>
+          <div style="font-family:var(--mono);font-size:12px;color:var(--green);margin-top:3px">Upside from $48.40: <b>+25.7%</b></div>
+          <div style="font-family:var(--mono);font-size:10px;color:var(--dim);margin-top:8px">DCF Base Case: $82.01 (+69.4%) · Analyst Range: $44–$133</div>
+        </div>
+      </div>
+      <!-- FAN CHART -->
+      <div class="cw">
+        <div class="cw-hd">12-Month Price History + 12-Month Forecast Fan</div>
+        <div class="ch" style="height:250px"><canvas id="ch-fan"></canvas></div>
+        <div style="display:flex;gap:20px;flex-wrap:wrap;font-family:var(--mono);font-size:10px;color:var(--dim);margin-top:10px">
+          <span>■ <span style="color:var(--red)">Actual Price</span></span>
+          <span>-- <span style="color:var(--green)">Bull $75.00 (+55.0%)</span></span>
+          <span>-- <span style="color:#8892a4">Base $60.84 (+25.7%)</span></span>
+          <span>-- <span style="color:var(--red)">Bear $44.00 (-9.1%)</span></span>
+        </div>
+        <table class="tbl" style="margin-top:12px">
+          <thead><tr><th></th><th>Bear</th><th>Average</th><th>Median</th><th>High</th></tr></thead>
+          <tbody>
+            <tr><td>12-Mo Target</td><td class="neg">$44.00</td><td>$60.84</td><td>$60.84</td><td class="pos">$75.00</td></tr>
+            <tr><td>vs $48.40</td><td class="neg">-9.1%</td><td class="pos">+25.7%</td><td class="pos">+25.7%</td><td class="pos">+55.0%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <!-- FOOTBALL FIELD -->
+    <div class="cw" style="margin-bottom:24px">
+      <div class="cw-hd">Football Field — Implied Share Price Ranges by Methodology</div>
+      <div class="ch" style="height:320px"><canvas id="ch-ff"></canvas></div>
+      <div class="ff-note">Dashed red line = Current Price $48.40 · Hover for exact ranges</div>
+    </div>
+    <!-- SCENARIO CARDS -->
+    <div class="sec-title">Scenario Analysis</div>
+    <div class="sc-grid">
+      <div class="sc-card sc-bear">
+        <div class="sc-title">🐻 Bear Case</div>
+        <div class="sc-row"><span>Revenue Growth</span><span>6.9%–11.2%</span></div>
+        <div class="sc-row"><span>Gross Margin</span><span>79.7%–80.2%</span></div>
+        <div class="sc-row"><span>Effective Tax Rate</span><span>29%–30%</span></div>
+        <div class="sc-row"><span>Interest Rate on LTD</span><span>4.0%–4.8%</span></div>
+        <div class="sc-row"><span>CapEx % of Revenue</span><span>13.0%–13.4%</span></div>
+        <div class="sc-row"><span>Dividend/Buyback % NI</span><span>120%–175%</span></div>
+        <div class="sc-price">$44.00 <span style="font-size:13px;color:var(--dim)">−9.1%</span></div>
+      </div>
+      <div class="sc-card sc-base">
+        <div class="sc-title">📊 Base Case</div>
+        <div class="sc-row"><span>Revenue Growth</span><span>12.9%–17.2%</span></div>
+        <div class="sc-row"><span>Gross Margin</span><span>82.7%–83.2%</span></div>
+        <div class="sc-row"><span>Effective Tax Rate</span><span>~17.5%</span></div>
+        <div class="sc-row"><span>Interest Rate on LTD</span><span>3.40%–3.45%</span></div>
+        <div class="sc-row"><span>CapEx % of Revenue</span><span>11.8%–12.3%</span></div>
+        <div class="sc-row"><span>Dividend/Buyback % NI</span><span>60%–100%</span></div>
+        <div class="sc-price">$82.01 <span style="font-size:13px;color:var(--green)">+69.4%</span></div>
+      </div>
+      <div class="sc-card sc-bull">
+        <div class="sc-title">🚀 Bull Case</div>
+        <div class="sc-row"><span>Revenue Growth</span><span>14.0%–16.0%</span></div>
+        <div class="sc-row"><span>Gross Margin</span><span>84.0%–84.5%</span></div>
+        <div class="sc-row"><span>Effective Tax Rate</span><span>~27.0%</span></div>
+        <div class="sc-row"><span>Interest Rate on LTD</span><span>3.05%–3.25%</span></div>
+        <div class="sc-row"><span>CapEx % of Revenue</span><span>11.3%–11.7%</span></div>
+        <div class="sc-row"><span>Dividend/Buyback % NI</span><span>125%–250%</span></div>
+        <div class="sc-price">$133.22 <span style="font-size:13px;color:var(--green)">+175.2%</span></div>
+      </div>
+    </div>
+    <div class="gap"></div>
+    <!-- CATALYSTS & RISKS -->
+    <div class="g2">
+      <div class="card">
+        <div class="card-hd">Investment Catalysts</div>
+        <table class="tbl"><thead><tr><th>Catalyst</th><th>Timeline</th><th>Est. Impact</th></tr></thead>
+        <tbody>
+          <tr><td>International franchise expansion (Canada, Mexico, Spain, Australia)</td><td>12–24 mo</td><td class="pos">+8–12% Rev</td></tr>
+          <tr><td>Black Card penetration upsell — converting $10 → $25/mo members</td><td>0–12 mo</td><td class="pos">+3–5% ARPU</td></tr>
+          <tr><td>Digital app &amp; wearable integration reducing 35% annual churn</td><td>12–24 mo</td><td class="pos">−3% churn</td></tr>
+        </tbody></table>
+      </div>
+      <div class="card">
+        <div class="card-hd">Key Downside Risks</div>
+        <table class="tbl"><thead><tr><th>Risk</th><th>Severity</th><th>Mitigation</th></tr></thead>
+        <tbody>
+          <tr><td>Premium gym chains (LA Fitness) launching value sub-brands</td><td><span class="badge b-hi">High</span></td><td>JFZ brand moat + $5–10 price gap</td></tr>
+          <tr><td>China tariffs inflate equipment COGS for franchisees</td><td><span class="badge b-med">Med</span></td><td>Bulk purchasing + supplier diversification</td></tr>
+          <tr><td>Economic slowdown / consumer spending pullback</td><td><span class="badge b-med">Med</span></td><td>$10/mo pricing is recession-resilient</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- DCF -->
+  <div id="fcast-dcf" class="spanel">
+    <div class="g2" style="margin-bottom:24px;align-items:start">
+      <div class="card">
+        <div class="card-hd">WACC Build — Planet Fitness (PLNT)</div>
+        <table class="wacc-tbl">
+          <tr><td>Risk-Free Rate (Rf) — 10Y UST</td><td>4.45%</td></tr>
+          <tr><td>Equity Risk Premium (ERP)</td><td>4.24%</td></tr>
+          <tr><td>Beta (5Y Monthly vs S&amp;P 500)</td><td>1.12x</td></tr>
+          <tr><td>Cost of Equity (CAPM: Rf + β×ERP)</td><td>9.20%</td></tr>
+          <tr><td>Equity Weight (E/V)</td><td>62.24%</td></tr>
+          <tr><td>Yield on Debt</td><td>4.70%</td></tr>
+          <tr><td>Effective Tax Rate (DCF Assumption)</td><td>18.00%</td></tr>
+          <tr><td>After-Tax Cost of Debt</td><td>3.85%</td></tr>
+          <tr><td>Debt Weight (D/V)</td><td>37.76%</td></tr>
+          <tr class="wacc-total"><td><b>Discount Rate (per DCF Model)</b></td><td><b>9.00%</b></td></tr>
+        </table>
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
+          <div class="card-hd">Valuation Assumption Justification</div>
+          <div style="font-size:11px;color:var(--dim);line-height:1.8">
+            A discount rate of <b style="color:var(--text)">9.00%</b> is used per the DCF model assumption, reflecting PLNT's risk profile (beta 1.12), current cost of capital environment, and franchise business risk. A tax rate of <b style="color:var(--text)">18%</b> is applied in the DCF projection, representing a normalized effective rate below the historical average due to franchise structure tax benefits. Terminal growth of <b style="color:var(--text)">3.0%</b> is supported by long-term US nominal GDP growth (~2–3%) and secular fitness industry tailwinds (7–9% CAGR). Revenue growth of <b style="color:var(--text)">12–17% annually</b> is justified by PLNT's historical 17% CAGR (FY2021–2025), ongoing international expansion, and Black Card upsell runway. The <b style="color:var(--text)">12.8x EV/EBITDA exit</b> is anchored by Life Time Group — the closest public peer — at 12.8x.
+          </div>
+        </div>
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
+          <div class="card-hd">DCF Implied Valuation</div>
+          <div style="font-family:var(--mono);font-size:32px;font-weight:800;color:var(--yellow)">$82.01</div>
+          <div style="font-family:var(--mono);font-size:12px;color:var(--green)">+69.4% vs Current $48.40</div>
+          <div style="font-family:var(--mono);font-size:10px;color:var(--dim);margin-top:8px;line-height:1.7">Enterprise Value: $8,607.9M<br>+ Cash: $716.6M · − Debt: $2,458.4M<br>Equity Value: $6,866.1M · Shares: 83,726K<br>Exit Multiple: 12.8x EV/EBITDA · g = 3.0%</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd">Unlevered FCF Projection — Base Case ($ thousands)</div>
+        <table class="tbl">
+          <thead><tr><th>Year</th><th>Revenue</th><th>EBITDA</th><th>NOPAT</th><th>D&amp;A</th><th>CapEx</th><th>ΔNWC</th><th>UFCF</th></tr></thead>
+          <tbody>
+            <tr class="proj"><td>FY2025A</td><td>$1,324,144</td><td>$550,462</td><td>—</td><td>$155,785</td><td>$163,670</td><td>$14,018</td><td>$233,003</td></tr>
+            <tr class="proj"><td>FY2026E</td><td>$1,495,480</td><td>$717,608</td><td>$462,025</td><td>$157,464</td><td>$173,465</td><td>$14,823</td><td>$431,295</td></tr>
+            <tr class="proj"><td>FY2027E</td><td>$1,638,177</td><td>$800,561</td><td>$528,121</td><td>$160,415</td><td>$185,471</td><td>$16,174</td><td>$486,891</td></tr>
+            <tr class="proj"><td>FY2028E</td><td>$1,783,595</td><td>$901,940</td><td>$607,943</td><td>$165,043</td><td>$200,314</td><td>$18,970</td><td>$553,700</td></tr>
+            <tr class="proj"><td>FY2029E</td><td>$1,961,872</td><td>$1,026,077</td><td>$703,904</td><td>$171,649</td><td>$218,312</td><td>$20,994</td><td>$637,246</td></tr>
+            <tr class="proj" style="font-weight:600"><td>Terminal Value (GGM)</td><td colspan="5" style="color:var(--dim);font-size:10px">g=3.0% · Discount Rate=9.0% · TV=$9,605,541K (PGM) / $13,148,703K (EV/EBITDA) · Avg: $11,377,122K</td><td>$11,377,122</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <!-- HEATMAPS -->
+    <div class="g2">
+      <div class="cw">
+        <div class="cw-hd">Sensitivity: WACC (rows) × Terminal Growth Rate (cols) → Implied Share Price ($)</div>
+        <div id="hm1" style="overflow-x:auto;margin-top:8px"></div>
+      </div>
+      <div class="cw">
+        <div class="cw-hd">Sensitivity: Revenue Growth (rows) × EV/EBITDA Exit Multiple (cols) → Implied Share Price ($)</div>
+        <div id="hm2" style="overflow-x:auto;margin-top:8px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPS -->
+  <div id="fcast-comps" class="spanel">
+    <div class="tbl-wrap" style="margin-bottom:20px">
+      <table class="tbl">
+        <thead><tr><th>Company</th><th>Ticker</th><th>Mkt Cap</th><th>EV</th><th>Revenue</th><th>EBITDA</th><th>EBITDA Mg%</th><th>EV/EBITDA</th><th>EV/Sales</th><th>P/E</th><th>Mkt Share</th><th>Why Selected</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>★ Planet Fitness</td><td><span class="badge b-purple">PLNT</span></td><td>$4.04B</td><td>$6.15B</td><td>$1.32B</td><td>$550M</td><td>41.6%</td><td>11.2x</td><td>4.6x</td><td>24.6x</td><td>~27%</td><td>Subject company — low-cost franchise leader</td></tr>
+          <tr><td>Life Time Group</td><td>LTH</td><td>$5.97B</td><td>$9.97B</td><td>$2.99B</td><td>$778M</td><td>26.0%</td><td class="pos">12.8x</td><td>3.3x</td><td>16.0x</td><td>~8%</td><td>Largest direct fitness franchise peer; recurring membership revenue model</td></tr>
+          <tr><td>Peloton Interactive</td><td>PTON</td><td>$2.23B</td><td>$3.00B</td><td>$2.44B</td><td>$173M</td><td>7.1%</td><td class="neg">17.3x</td><td>1.2x</td><td class="neg">-43.9x</td><td>~4%</td><td>Digital fitness peer competing for same consumer wellness spend</td></tr>
+          <tr><td>Xponential Fitness</td><td>XPOF</td><td>$0.28B</td><td>$0.77B</td><td>$0.31B</td><td>$9M</td><td>2.8%</td><td class="neg">86.4x</td><td>2.4x</td><td class="neg">-5.4x</td><td>~2%</td><td>Asset-light fitness franchise operator; similar structural model</td></tr>
+          <tr><td>Beachbody Company</td><td>BODI</td><td>$0.06B</td><td>$0.05B</td><td>$0.25B</td><td>$20M</td><td>7.9%</td><td>2.6x</td><td>0.2x</td><td class="neg">-21.6x</td><td>~1%</td><td>Digital wellness subscription; distressed but structurally relevant peer</td></tr>
+          <tr><td>WW International</td><td>WW</td><td>$0.11B</td><td>$0.42B</td><td>$0.71B</td><td>$1,223M</td><td>172%</td><td>0.3x</td><td>0.6x</td><td>0.1x</td><td>~2%</td><td>Recurring wellness subscription model context; distressed outlier</td></tr>
+          <tr><td><b>Peer Average (Ex-PLNT)</b></td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td><b>23.9x</b></td><td><b>1.6x</b></td><td><b>-10.9x</b></td><td>—</td><td>Average skewed by Xponential outlier</td></tr>
+          <tr class="med"><td><b>Peer Median (Ex-PLNT)</b></td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td><b>12.8x</b></td><td><b>1.2x</b></td><td><b>-5.4x</b></td><td>—</td><td>Life Time anchors median EV/EBITDA at 12.8x — used for valuation</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="cw" style="margin-bottom:20px">
+      <div class="cw-hd">Market Share — PLNT vs Peers</div>
+      <div class="ch" style="height:200px"><canvas id="ch-mktshare"></canvas></div>
+    </div>
+    <div class="commentary" style="margin-bottom:20px">
+      <b>Selection Rationale:</b> Life Time Group (LTH) is the primary comparable — largest direct fitness franchise peer with recurring membership revenue and the closest business-model analog. Peloton and Xponential represent digital/boutique fitness spectrum. Beachbody and WW provide subscription-model context. Median EV/EBITDA of 12.8x (Life Time anchor) used as exit multiple. <b>Excluded:</b> LA Fitness (private — no public financials), Anytime Fitness (private), Orange Theory (private), ClassPass (private acquired by Mindbody). All lack publicly available financial data.
+    </div>
+    <div class="sec-title">Competitive Positioning Matrix</div>
+    <div class="tbl-wrap">
+      <table class="cp-tbl">
+        <thead><tr><th>Company</th><th>Price Accessibility</th><th>Brand Recognition</th><th>Franchise Scale</th><th>Digital Engagement</th><th>Margin Quality</th></tr></thead>
+        <tbody>
+          <tr class="plnt"><td>★ Planet Fitness (PLNT)</td><td class="r-hi">High</td><td class="r-hi">High</td><td class="r-hi">High</td><td class="r-med">Medium</td><td class="r-hi">High</td></tr>
+          <tr><td>Life Time Group (LTH)</td><td class="r-lo">Low</td><td class="r-med">Medium</td><td class="r-med">Medium</td><td class="r-med">Medium</td><td class="r-med">Medium</td></tr>
+          <tr><td>Peloton (PTON)</td><td class="r-med">Medium</td><td class="r-hi">High</td><td class="r-lo">Low</td><td class="r-hi">High</td><td class="r-lo">Low</td></tr>
+          <tr><td>Xponential (XPOF)</td><td class="r-lo">Low</td><td class="r-lo">Low</td><td class="r-med">Medium</td><td class="r-lo">Low</td><td class="r-lo">Low</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PRECEDENTS -->
+  <div id="fcast-prec" class="spanel">
+    <div class="tbl-wrap" style="margin-bottom:20px">
+      <table class="tbl">
+        <thead><tr><th>Date</th><th>Target</th><th>Acquirer</th><th>Transaction Value</th><th>Revenue</th><th>EBITDA</th><th>EBIT</th><th>EV/Sales</th><th>EV/EBITDA</th><th>EV/EBIT</th></tr></thead>
+        <tbody>
+          <tr><td>Jan 2021</td><td>Tiffany &amp; Co.</td><td>LVMH</td><td>$16,200M</td><td>$4,424M</td><td>$1,141M</td><td>$894M</td><td>3.7x</td><td>14.2x</td><td>18.1x</td></tr>
+          <tr><td>Oct 2020</td><td>Dunkin' Brands</td><td>Inspire Brands</td><td>$11,300M</td><td>$1,370M</td><td>$431M</td><td>$311M</td><td>8.2x</td><td>26.2x</td><td>36.3x</td></tr>
+          <tr class="med"><td colspan="3"><b>Average / Median</b></td><td><b>$13,750M</b></td><td>—</td><td>—</td><td>—</td><td><b>6.0x</b></td><td><b>20.2x</b></td><td><b>27.2x</b></td></tr>
+          <tr><td colspan="10" style="padding:14px;font-size:11px;color:var(--dim)">
+            <b style="color:var(--yellow)">Implied PLNT Price Range (FY2025 EBITDA = $550M):</b>
+            Low (14.2x EV/EBITDA): EV=$7,810M → Equity~$4,286M → <b style="color:var(--green)">$51.87/share</b> &nbsp;|&nbsp;
+            High (26.2x EV/EBITDA): EV=$14,410M → Equity~$9,116M → <b style="color:var(--green)">$110.35/share</b>
+          </td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="commentary">
+      <b>Precedent Transaction Notes:</b> Due to limited public disclosure for private fitness M&amp;A, the analysis supplements with franchise and recurring-revenue consumer brand transactions. Dunkin' Brands provides the most direct franchise analog — asset-light royalty structure, similar margin profile, and recurring franchise fee revenue. Its 26.2x EV/EBITDA acquisition multiple reflects a meaningful control premium. The implied PLNT valuation ranges from $51.87 to $110.35 per share — bracketing the current $48.40 price and suggesting the stock trades near the floor of comparable-quality franchise acquisition premiums, supporting a long-term accumulation thesis.
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ TAB 4: STATISTICS ═══════════════════ -->
+<div id="tab-statistics" class="panel">
+  <div class="g4" style="margin-bottom:14px">
+    <div class="stat-card"><div class="stat-lbl">Market Cap</div><div class="stat-val">$4.04B</div><div class="stat-sub">83.5M diluted × $48.40</div></div>
+    <div class="stat-card"><div class="stat-lbl">Enterprise Value</div><div class="stat-val">$6.15B</div><div class="stat-sub">Mkt Cap + Net Debt</div></div>
+    <div class="stat-card"><div class="stat-lbl">EV / EBITDA</div><div class="stat-val">11.2x</div><div class="stat-sub">FY2025A · Peer Median 12.8x</div></div>
+    <div class="stat-card"><div class="stat-lbl">EV / Revenue</div><div class="stat-val">4.6x</div><div class="stat-sub">FY2025A · Peer Median 1.2x</div></div>
+  </div>
+  <div class="g4" style="margin-bottom:14px">
+    <div class="stat-card"><div class="stat-lbl">P/E (Trailing)</div><div class="stat-val">24.6x</div><div class="stat-sub">Yahoo Finance · FY2025 EPS $2.62</div></div>
+    <div class="stat-card"><div class="stat-lbl">Forward P/E</div><div class="stat-val">10.3x</div><div class="stat-sub">$48.40 ÷ $4.70E FY2026</div></div>
+    <div class="stat-card"><div class="stat-lbl">Dividend Yield</div><div class="stat-val">0.0%</div><div class="stat-sub">No dividend; buybacks only</div></div>
+    <div class="stat-card"><div class="stat-lbl">Buyback Yield</div><div class="stat-val">~12.4%</div><div class="stat-sub">$500M ÷ $4.04B mkt cap</div></div>
+  </div>
+  <div class="g4" style="margin-bottom:14px">
+    <div class="stat-card"><div class="stat-lbl">Payout Ratio</div><div class="stat-val">228.4%</div><div class="stat-sub">Buybacks vs Net Income FY25</div></div>
+    <div class="stat-card"><div class="stat-lbl">Shares — Basic</div><div class="stat-val">83.5M</div><div class="stat-sub">↓ from 85.6M FY2024</div></div>
+    <div class="stat-card"><div class="stat-lbl">Beta (5Y)</div><div class="stat-val">1.12x</div><div class="stat-sub">vs S&amp;P 500; mod. cyclical</div></div>
+    <div class="stat-card"><div class="stat-lbl">Book Value/Share</div><div class="stat-val">-$5.78</div><div class="stat-sub">Structural negative equity</div></div>
+  </div>
+  <div class="g4" style="margin-bottom:20px">
+    <div class="stat-card"><div class="stat-lbl">Total LT Debt</div><div class="stat-val">$2.46B</div><div class="stat-sub">FY2025 · D/V = 37.8%</div></div>
+    <div class="stat-card"><div class="stat-lbl">Net Debt</div><div class="stat-val">$2.11B</div><div class="stat-sub">Debt – Cash – ST Securities</div></div>
+    <div class="stat-card"><div class="stat-lbl">Price / FCF</div><div class="stat-val">15.7x</div><div class="stat-sub">$48.40 ÷ $3.09 FCF/share</div></div>
+    <div class="stat-card"><div class="stat-lbl">Annual Dividend</div><div class="stat-val">$0.00</div><div class="stat-sub">Capital returned via buybacks</div></div>
+  </div>
+  <div class="g2">
+    <div class="cw"><div class="cw-hd">Share Buyback History ($M)</div><div class="ch" style="height:220px"><canvas id="ch-buyback"></canvas></div></div>
+    <div class="card">
+      <div class="card-hd">Ownership Structure</div>
+      <div style="margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;margin-bottom:5px"><span style="color:var(--dim)">Institutional</span><span>~87.2%</span></div>
+        <div class="own-bar"><div class="own-fill" style="width:87.2%;background:var(--purple)"></div></div>
+        <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;margin-bottom:5px;margin-top:12px"><span style="color:var(--dim)">Public / Retail</span><span>~10.5%</span></div>
+        <div class="own-bar"><div class="own-fill" style="width:10.5%;background:var(--blue)"></div></div>
+        <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;margin-bottom:5px;margin-top:12px"><span style="color:var(--dim)">Insider / Management</span><span>~2.3%</span></div>
+        <div class="own-bar"><div class="own-fill" style="width:2.3%;background:var(--yellow)"></div></div>
+      </div>
+      <div class="hr"></div>
+      <div class="card-hd">Capital Return Summary</div>
+      <table class="tbl"><thead><tr><th>Year</th><th>Buybacks ($M)</th><th>% of Net Income</th><th>EPS Impact</th></tr></thead>
+      <tbody>
+        <tr><td>FY2022</td><td>$94.3M</td><td>85.4%</td><td>+$0.08</td></tr>
+        <tr><td>FY2023</td><td>$125.0M</td><td>90.4%</td><td>+$0.14</td></tr>
+        <tr><td>FY2024</td><td>$300.2M</td><td>174.5%</td><td>+$0.35</td></tr>
+        <tr style="font-weight:600"><td>FY2025</td><td style="color:var(--yellow)">$500.4M</td><td style="color:var(--yellow)">228.4%</td><td style="color:var(--yellow)">+$0.61</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ TAB 5: BUSINESS ANALYSIS ═══════════════════ -->
+<div id="tab-analysis" class="panel">
+  <div class="snav">
+    <div class="stab on" onclick="switchSub('anal','porter',this)">Porter's Five Forces</div>
+    <div class="stab" onclick="switchSub('anal','pestel',this)">PESTEL</div>
+    <div class="stab" onclick="switchSub('anal','ansoff',this)">Ansoff Matrix</div>
+    <div class="stab" onclick="switchSub('anal','swot',this)">SWOT</div>
+  </div>
+
+  <!-- PORTER'S -->
+  <div id="anal-porter" class="spanel on">
+    <div class="porter-wrap">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:16px">
+        <svg viewBox="0 0 340 340" style="width:100%;max-width:340px">
+          <!-- Background pentagon -->
+          <polygon points="170,20 318,128 262,300 78,300 22,128" fill="var(--bg3)" stroke="var(--border2)" stroke-width="1"/>
+          <!-- ① RIVALRY (bottom center) — HIGH → RED -->
+          <polygon points="170,170 78,300 262,300" fill="rgba(239,68,68,.35)" stroke="#ef4444" stroke-width="2.5"/>
+          <!-- ② BUYER POWER (top) — MEDIUM → AMBER -->
+          <polygon points="170,170 170,20 318,128" fill="rgba(245,158,11,.25)" stroke="#f59e0b" stroke-width="2"/>
+          <!-- ③ SUPPLIER POWER (right) — LOW → GREEN -->
+          <polygon points="170,170 318,128 262,300" fill="rgba(34,197,94,.25)" stroke="#22c55e" stroke-width="2"/>
+          <!-- ④ SUBSTITUTES (bottom-left) — HIGH → RED -->
+          <polygon points="170,170 78,300 22,128" fill="rgba(239,68,68,.25)" stroke="#ef4444" stroke-width="2"/>
+          <!-- ⑤ NEW ENTRY (top-left) — MEDIUM → AMBER -->
+          <polygon points="170,170 22,128 170,20" fill="rgba(245,158,11,.2)" stroke="#f59e0b" stroke-width="2"/>
+          <!-- Center dot -->
+          <circle cx="170" cy="170" r="5" fill="var(--purple)"/>
+          <!-- RIVALRY label — bottom center -->
+          <rect x="108" y="290" width="124" height="38" rx="5" fill="#7f1d1d" opacity=".9"/>
+          <text x="170" y="306" text-anchor="middle" font-family="IBM Plex Mono" font-size="9.5" fill="#fff" font-weight="700">COMPETITIVE RIVALRY</text>
+          <text x="170" y="320" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#fca5a5">● HIGH</text>
+          <!-- BUYER POWER label — top right -->
+          <rect x="218" y="52" width="110" height="38" rx="5" fill="#92400e" opacity=".9"/>
+          <text x="273" y="68" text-anchor="middle" font-family="IBM Plex Mono" font-size="9.5" fill="#fff" font-weight="700">BUYER POWER</text>
+          <text x="273" y="82" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#fcd34d">● MEDIUM</text>
+          <!-- SUPPLIER POWER label — right -->
+          <rect x="258" y="192" width="76" height="38" rx="5" fill="#14532d" opacity=".9"/>
+          <text x="296" y="206" text-anchor="middle" font-family="IBM Plex Mono" font-size="8" fill="#fff" font-weight="700">SUPPLIER</text>
+          <text x="296" y="218" text-anchor="middle" font-family="IBM Plex Mono" font-size="8" fill="#86efac">● LOW</text>
+          <!-- SUBSTITUTES label — bottom left -->
+          <rect x="6" y="232" width="110" height="38" rx="5" fill="#7f1d1d" opacity=".9"/>
+          <text x="61" y="248" text-anchor="middle" font-family="IBM Plex Mono" font-size="8.5" fill="#fff" font-weight="700">SUBSTITUTES</text>
+          <text x="61" y="262" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#fca5a5">● HIGH</text>
+          <!-- NEW ENTRY label — top left -->
+          <rect x="12" y="52" width="110" height="38" rx="5" fill="#92400e" opacity=".9"/>
+          <text x="67" y="68" text-anchor="middle" font-family="IBM Plex Mono" font-size="8.5" fill="#fff" font-weight="700">NEW ENTRY</text>
+          <text x="67" y="82" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#fcd34d">● MEDIUM</text>
+        </svg>
+        <!-- Legend -->
+        <div style="display:flex;gap:14px;font-family:var(--mono);font-size:10px">
+          <span style="color:#ef4444">■ HIGH</span>
+          <span style="color:#f59e0b">■ MEDIUM</span>
+          <span style="color:#22c55e">■ LOW</span>
+        </div>
+      </div>
+      <div>
+        <table class="porter-tbl">
+          <thead><tr><th>Force</th><th>Rating</th><th>Analysis</th></tr></thead>
+          <tbody>
+            <tr><td>Competitive Rivalry</td><td><span class="badge b-hi">HIGH</span></td><td>The US gym market is highly fragmented with LA Fitness, 24 Hour Fitness, Anytime Fitness, and thousands of independents competing for the same casual consumer. PLNT's 35% annual member churn reflects intense competitive pressure. However, the $10 price point creates a defensible value tier with few direct competitors at national scale.</td></tr>
+            <tr><td>Threat of Substitutes</td><td><span class="badge b-hi">HIGH</span></td><td>Peloton, Apple Fitness+, and at-home digital platforms directly substitute in-gym exercise for casual users. Free YouTube content and outdoor fitness are zero-cost alternatives. PLNT's social environment and equipment access differentiate but cannot fully offset the structural shift toward digital fitness.</td></tr>
+            <tr><td>Buyer Power</td><td><span class="badge b-med">MEDIUM</span></td><td>Individual consumers have moderate power — easy cancellation and low switching costs increase churn risk. However, no single customer represents meaningful revenue concentration (20.8M+ members at $10–25/mo), and budget pricing reduces price sensitivity relative to premium gym operators.</td></tr>
+            <tr><td>Threat of New Entry</td><td><span class="badge b-med">MEDIUM</span></td><td>Capital requirements to build a new gym chain at national scale are prohibitive — 2,896 locations and a $88M national ad fund cannot be easily replicated. However, boutique studios can enter locally at low cost, and digital fitness platforms have near-zero marginal cost of geographic entry.</td></tr>
+            <tr><td>Supplier Power</td><td><span class="badge b-lo">LOW</span></td><td>PLNT's scale gives it significant bulk purchasing leverage over equipment manufacturers, saving $80K–$120K per location vs. independent operators. Multiple equipment suppliers compete for PLNT's volume contracts. Key risk: China tariff escalation could disrupt supply chain pricing even at scale.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PESTEL -->
+  <div id="anal-pestel" class="spanel">
+    <div class="pestel-grid">
+      <div class="pestel-card"><div class="pestel-icon">🏛️</div><div class="pestel-cat" style="color:#3b82f6">Political</div>
+        <div class="pestel-item"><span>China equipment tariffs — COGS exposure for franchisees</span><span class="badge b-med">Med</span></div>
+        <div class="pestel-item"><span>Minimum wage legislation raises staffing costs across all locations</span><span class="badge b-hi">High</span></div>
+        <div class="pestel-item"><span>Franchise regulations vary by region, complicating international expansion</span><span class="badge b-lo">Low</span></div>
+      </div>
+      <div class="pestel-card"><div class="pestel-icon">📈</div><div class="pestel-cat" style="color:#22c55e">Economic</div>
+        <div class="pestel-item"><span>$10/mo entry price retains cost-conscious customers in downturns</span><span class="badge b-hi">High</span></div>
+        <div class="pestel-item"><span>Rising interest rates make new franchise financing harder</span><span class="badge b-hi">High</span></div>
+        <div class="pestel-item"><span>Budget gym model structurally well-positioned for economic slowdowns</span><span class="badge b-med">Med</span></div>
+      </div>
+      <div class="pestel-card"><div class="pestel-icon">👥</div><div class="pestel-cat" style="color:#f59e0b">Social</div>
+        <div class="pestel-item"><span>Beginner-friendly JFZ branding drives first-time gym member acquisition</span><span class="badge b-hi">High</span></div>
+        <div class="pestel-item"><span>Not attractive to serious gym-goers — misses a large experienced segment</span><span class="badge b-med">Med</span></div>
+        <div class="pestel-item"><span>Free summer gym access for students broadens community goodwill</span><span class="badge b-lo">Low</span></div>
+      </div>
+      <div class="pestel-card"><div class="pestel-icon">💻</div><div class="pestel-cat" style="color:#06b6d4">Technological</div>
+        <div class="pestel-item"><span>App-first membership streamlines sign-ups and retention tracking</span><span class="badge b-med">Med</span></div>
+        <div class="pestel-item"><span>At-home workout features on app (still early-stage development)</span><span class="badge b-lo">Low</span></div>
+        <div class="pestel-item"><span>Digital infrastructure must robustly support 20.8M+ active members</span><span class="badge b-med">Med</span></div>
+      </div>
+      <div class="pestel-card"><div class="pestel-icon">🌱</div><div class="pestel-cat" style="color:#4ade80">Environmental</div>
+        <div class="pestel-item"><span>24-hour operations create significantly above-average energy footprint</span><span class="badge b-hi">High</span></div>
+        <div class="pestel-item"><span>Tanning beds, vending, massage chairs add further environmental load</span><span class="badge b-med">Med</span></div>
+        <div class="pestel-item"><span>Growing regulatory pressure to adopt greener energy practices</span><span class="badge b-med">Med</span></div>
+      </div>
+      <div class="pestel-card"><div class="pestel-icon">⚖️</div><div class="pestel-cat" style="color:#ef4444">Legal</div>
+        <div class="pestel-item"><span>2,896 locations create inconsistent compliance with local regulations</span><span class="badge b-hi">High</span></div>
+        <div class="pestel-item"><span>Employment law variation across states and countries increases exposure</span><span class="badge b-hi">High</span></div>
+        <div class="pestel-item"><span>Tanning bed and equipment safety standards vary widely by state</span><span class="badge b-med">Med</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANSOFF -->
+  <div id="anal-ansoff" class="spanel">
+    <div style="font-family:var(--mono);font-size:9.5px;color:var(--dim);text-align:center;margin-bottom:10px;text-transform:uppercase;letter-spacing:1px">Click any quadrant to expand · Primary strategy highlighted</div>
+    <div class="ansoff-grid" style="border-radius:var(--r2);overflow:hidden">
+      <div class="ansoff-q an-mp" onclick="toggleAnsoff(this)">
+        <div class="ansoff-axis">Existing Markets · Existing Products</div>
+        <h3>Market Penetration</h3>
+        <div class="ansoff-body">
+          <p>• <b>Black Card upsell campaigns</b> — converting $10/mo standard members to $25/mo Black Card tier to grow ARPU without adding locations, deepening existing market capture</p>
+          <p>• <b>Churn reduction via app engagement</b> — digital check-in rewards, progress tracking, and personalized workouts targeting the 35% annual member turnover rate</p>
+          <p>• <b>Peak hour management</b> — structured scheduling features in the app to reduce overcrowding complaints and improve per-member satisfaction across existing locations</p>
+        </div>
+      </div>
+      <div class="ansoff-q an-pd" onclick="toggleAnsoff(this)">
+        <div class="an-primary">SECONDARY</div>
+        <div class="ansoff-axis">Existing Markets · New Products</div>
+        <h3>Product Development</h3>
+        <div class="ansoff-body">
+          <p>• <b>Enhanced digital app</b> — expanded Black Card benefits including at-home workout streaming, wearable integration (Apple Watch, Fitbit), and AI-powered workout recommendations</p>
+          <p>• <b>Recovery &amp; wellness services</b> — expanded amenity tiers including sauna, red light therapy, and nutrition coaching to compete on experience with premium gyms</p>
+          <p>• <b>Corporate wellness partnerships</b> — B2B membership programs sold to employers as employee benefits, creating institutional recurring revenue streams</p>
+        </div>
+      </div>
+      <div class="ansoff-q an-md" onclick="toggleAnsoff(this)">
+        <div class="an-primary" style="background:var(--green)">PRIMARY ★</div>
+        <div class="ansoff-axis">New Markets · Existing Products</div>
+        <h3>Market Development</h3>
+        <div class="ansoff-body open">
+          <p>• <b>International franchise expansion</b> — active pipeline into Canada, Mexico, Spain, Australia, and future EU markets where budget gym culture remains underdeveloped vs. US penetration levels</p>
+          <p>• <b>Aging demographic targeting</b> — marketing initiatives aimed at the 50–70+ cohort, who gravitate toward machine-based, low-impact workouts exactly aligned with PLNT's equipment format</p>
+          <p>• <b>Urban micro-format clubs</b> — smaller footprint locations in dense metro areas (NYC, SF, Chicago) where real estate costs preclude full-size club builds but demand remains high</p>
+        </div>
+      </div>
+      <div class="ansoff-q an-dv" onclick="toggleAnsoff(this)">
+        <div class="ansoff-axis">New Markets · New Products</div>
+        <h3>Diversification</h3>
+        <div class="ansoff-body">
+          <p>• <b>Digital fitness subscription standalone</b> — a standalone app subscription (à la Peloton App) sold without gym access, targeting the at-home digital fitness market</p>
+          <p>• <b>Nutrition &amp; supplement co-branding</b> — private-label nutrition products sold through gym locations and e-commerce, leveraging member brand trust at scale</p>
+          <p>• <b>Franchise-as-a-Service international</b> — selling franchise management infrastructure and brand licensing to independent gym operators in new geographies without direct club ownership</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SWOT -->
+  <div id="anal-swot" class="spanel">
+    <div class="swot-grid">
+      <div class="swot-q sw-s">
+        <h3>💪 Strengths</h3>
+        <ul>
+          <li>Very cheap pricing — $5–$10 below budget peers; even the $25/mo Black Card undercuts most premium gym options</li>
+          <li>"Judgement Free Zone" branding is nationally recognized and specifically lowers the barrier to entry for beginners</li>
+          <li>20.8M members across 2,896 locations — franchisees take 95% of costs, keeping PLNT PP&amp;E at ~15% of revenue vs. 40–50% for traditional gym operators</li>
+          <li>Bulk purchasing from suppliers saves $80,000–$120,000 per location; national ad fund pools $88M/yr in brand spend</li>
+          <li>EBITDA margin of 41.6% — 18 percentage points above the industry average of ~20–25%</li>
+          <li>95% of dues collected monthly — highly predictable, annuity-like recurring revenue base</li>
+        </ul>
+      </div>
+      <div class="swot-q sw-w">
+        <h3>⚠️ Weaknesses</h3>
+        <ul>
+          <li>Catered exclusively to beginners and casuals — actively drives away experienced gym-goers who need heavier weights or specialized equipment (lunk alarm, no free weights above 75 lbs)</li>
+          <li>Franchise ease of entry creates service and customer experience inconsistencies across 2,896 locations</li>
+          <li>35% annual member churn rate reflects difficulty retaining casual members in an intensely competitive industry</li>
+          <li>Many locations suffer overcrowding at peak hours, creating member dissatisfaction and potential churn</li>
+          <li>High liability exposure from equipment injuries across thousands of franchised locations</li>
+          <li>Negative stockholders' equity ($483M deficit) from aggressive buybacks limits balance sheet optionality</li>
+        </ul>
+      </div>
+      <div class="swot-q sw-o">
+        <h3>🚀 Opportunities</h3>
+        <ul>
+          <li>Global fitness industry growing at 7–9% CAGR through 2030 — directly aligned with PLNT's beginner-friendly model and budget positioning</li>
+          <li>Aging US population (Boomers, Gen X) gravitates toward machine-based, low-impact workouts — the core PLNT equipment format</li>
+          <li>App investment can deepen value: easier sign-ups, at-home workout streaming, wearable integration, and AI-personalized programs</li>
+          <li>International expansion into markets where budget gym culture is still underdeveloped (EU, APAC, LATAM)</li>
+          <li>Black Card upsell to existing 20.8M member base drives ARPU growth without incremental acquisition cost</li>
+        </ul>
+      </div>
+      <div class="swot-q sw-t">
+        <h3>🎯 Threats</h3>
+        <ul>
+          <li>Rising interest rates limit franchisees' borrowing capacity, slowing new club openings and long-term 4,000-club expansion target</li>
+          <li>Premium chains (LA Fitness) launching budget sub-brands to compete directly on price in PLNT's core value segment</li>
+          <li>24-hour operations and energy-hungry amenities (tanning, massage, vending) face rising electricity costs and ESG regulatory pressure</li>
+          <li>2,896 locations create significant compliance exposure to inconsistent local safety and labor laws across 50 states and multiple countries</li>
+          <li>China-sourced equipment supply chain vulnerable to tariff escalation, raising franchisee COGS and potentially slowing expansion economics</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+// ═══ COLOR-BLIND FRIENDLY PALETTE ═══
+const CB={
+  purple:'#7b2fff',yellow:'#ffe600',
+  green:'#2166ac',  // CB-safe blue for "positive/good"
+  red:'#d01c8b',    // CB-safe pink-red for "negative"
+  amber:'#f1a340',  // CB-safe orange
+  blue:'#018571',   // CB-safe teal
+  cyan:'#4dac26',   // CB-safe green
+  gray:'#7a8499',
+  grid:'rgba(30,45,66,.8)'
+};
+
+Chart.defaults.color=CB.gray;
+Chart.defaults.font.family="'IBM Plex Mono',monospace";
+Chart.defaults.font.size=10;
+
+const CI={};
+function mk(id,cfg){
+  const c=document.getElementById(id);if(!c)return;
+  if(CI[id]){CI[id].destroy();delete CI[id];}
+  CI[id]=new Chart(c.getContext('2d'),cfg);
+  return CI[id];
+}
+
+// ═══ TAB / SUBTAB SWITCHING ═══
+function switchTab(tab,el){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.ntab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('tab-'+tab).classList.add('on');
+  el.classList.add('on');
+  // Reset subtab state
+  setTimeout(()=>initTab(tab),80);
+}
+function switchSub(grp,sub,el){
+  const parentNav=el.closest('.snav');
+  if(parentNav)parentNav.querySelectorAll('.stab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('[id^="'+grp+'-"]').forEach(p=>{if(p.classList.contains('spanel'))p.classList.remove('on');});
+  const t=document.getElementById(grp+'-'+sub);
+  if(t)t.classList.add('on');
+  el.classList.add('on');
+  setTimeout(()=>initSub(grp+'-'+sub),80);
+}
+function toggleAnsoff(el){
+  const b=el.querySelector('.ansoff-body');
+  if(b)b.classList.toggle('open');
+}
+
+// ═══ INIT DISPATCH ═══
+function initTab(tab){
+  if(tab==='overview')initOverview();
+  if(tab==='financials')initIS();
+  if(tab==='forecast'){initForecast();setTimeout(animGauge,500);}
+  if(tab==='statistics')initStats();
+}
+function initSub(id){
+  if(id==='fin-is')initIS();
+  if(id==='fin-bs')initBS();
+  if(id==='fin-cf')initCF();
+  if(id==='fin-kpi')initKPI();
+  if(id==='fin-ratios'){initRatios();buildDupont();buildTornado();}
+  if(id==='fcast-pt'){initForecast();setTimeout(animGauge,500);}
+  if(id==='fcast-dcf')buildHeatmaps();
+  if(id==='fcast-comps')initComps();
+  if(id==='statistics')initStats();
+}
+
+// ═══ GAUGE ═══
+function animGauge(){const n=document.getElementById('gauge-needle');if(n){n.style.transform='rotate(36deg)';}}
+
+// ═══ OVERVIEW CHARTS ═══
+function initOverview(){
+  mk('ch-seg',{type:'doughnut',data:{
+    labels:['Franchise Royalties & Fees','Equipment Revenue','Corporate Store Revenue','Placement & Other Fees'],
+    datasets:[{data:[62,24,11,3],backgroundColor:['#7b2fff','#ffe600','#2166ac','#2cc5bd'],borderWidth:0,hoverOffset:10}]
+  },options:{responsive:true,maintainAspectRatio:false,cutout:'62%',
+    plugins:{legend:{position:'right',labels:{boxWidth:12,padding:14,font:{size:10}}},
+    tooltip:{callbacks:{label:c=>' '+c.label+': '+c.raw+'%'}}}}});
+
+  mk('ch-geo',{type:'bar',data:{
+    labels:['United States','Canada','Mexico','International Other'],
+    datasets:[{data:[89,6,3,2],backgroundColor:['#7b2fff','#ffe600','#2166ac','#4dac26'],borderRadius:5,barThickness:26}]
+  },options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.raw+'%'}}},
+    scales:{x:{grid:{color:CB.grid},ticks:{callback:v=>v+'%'}},y:{grid:{display:false}}}}});
+}
+
+// ═══ INCOME STATEMENT CHARTS ═══
+function initIS(){
+  const yrs=['FY2021','FY2022','FY2023','FY2024','FY2025','FY2026E','FY2027E','FY2028E','FY2029E','FY2030E'];
+  const revH=[587,937,1071,1182,1324,null,null,null,null,null];
+  const revP=[null,null,null,null,1324,1495,1638,1784,1962,2179];
+  const ebitdaM=[35.1,37.8,39.4,41.0,41.6,48.0,48.9,50.6,52.3,53.8];
+  mk('ch-rev-ebitda',{type:'bar',data:{labels:yrs,datasets:[
+    {type:'bar',label:'Revenue Historical ($M)',data:revH,backgroundColor:'#7b2fff',borderRadius:4,yAxisID:'y'},
+    {type:'bar',label:'Revenue Forecast ($M)',data:revP,backgroundColor:'rgba(123,47,255,.35)',borderRadius:4,yAxisID:'y',borderColor:'#7b2fff',borderWidth:1},
+    {type:'line',label:'EBITDA Margin %',data:ebitdaM,borderColor:CB.yellow,backgroundColor:'transparent',yAxisID:'y2',tension:.4,pointRadius:4,borderWidth:2.5}
+  ]},options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'top',labels:{boxWidth:12}},tooltip:{mode:'index',intersect:false}},
+    scales:{y:{position:'left',grid:{color:CB.grid},ticks:{callback:v=>'$'+v+'M'}},
+    y2:{position:'right',grid:{display:false},ticks:{callback:v=>v+'%'},min:28,max:62}}}});
+
+  mk('ch-margins',{type:'line',data:{labels:['FY2021','FY2022','FY2023','FY2024','FY2025'],datasets:[
+    {label:'Gross Margin %',data:[82.8,81.1,82.3,83.3,82.6],borderColor:'#4dac26',backgroundColor:'rgba(77,172,38,.1)',fill:true,tension:.4,pointRadius:4,borderWidth:2},
+    {label:'Operating Margin %',data:[24.4,24.6,25.5,27.4,29.8],borderColor:'#7b2fff',backgroundColor:'transparent',tension:.4,pointRadius:4,borderWidth:2},
+    {label:'Net Margin %',data:[7.9,11.8,13.7,14.7,16.6],borderColor:CB.amber,backgroundColor:'transparent',tension:.4,pointRadius:4,borderWidth:2}
+  ]},options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'top',labels:{boxWidth:12}},tooltip:{mode:'index',intersect:false}},
+    scales:{y:{grid:{color:CB.grid},ticks:{callback:v=>v+'%'}},x:{grid:{display:false}}}}});
+}
+
+// ═══ BALANCE SHEET ═══
+function initBS(){
+  mk('ch-bs',{type:'bar',data:{labels:['FY2021','FY2022','FY2023','FY2024','FY2025'],datasets:[
+    {label:'Total Assets',data:[2016,2855,2970,3070,3103],backgroundColor:'rgba(123,47,255,.8)',borderRadius:4},
+    {label:'Total Liabilities',data:[2659,3066,3089,3285,3587],backgroundColor:'rgba(208,28,139,.7)',borderRadius:4}
+  ]},options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'top',labels:{boxWidth:12}},tooltip:{mode:'index',intersect:false}},
+    scales:{y:{grid:{color:CB.grid},ticks:{callback:v=>'$'+v+'M'}},x:{grid:{display:false}}}}});
+}
+
+// ═══ CASH FLOW ═══
+function initCF(){
+  mk('ch-fcf',{type:'bar',data:{labels:['FY2021','FY2022','FY2023','FY2024','FY2025'],datasets:[
+    {label:'Operating Cash Flow',data:[189,240,330,344,418],backgroundColor:'rgba(33,102,172,.8)',borderRadius:4},
+    {label:'Capital Expenditures',data:[-54,-100,-136,-155,-164],backgroundColor:'rgba(208,28,139,.8)',borderRadius:4},
+    {label:'Free Cash Flow',data:[135,140,194,189,255],backgroundColor:'rgba(255,230,0,.8)',borderRadius:4}
+  ]},options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'top',labels:{boxWidth:12}},tooltip:{mode:'index',intersect:false}},
+    scales:{y:{grid:{color:CB.grid},ticks:{callback:v=>'$'+v+'M'}},x:{grid:{display:false}}}}});
+}
+
+// ═══ KPI ═══
+function initKPI(){
+  mk('ch-seg-hist',{type:'bar',data:{labels:['FY2021','FY2022','FY2023','FY2024','FY2025'],datasets:[
+    {label:'Franchise Royalties',data:[310,550,640,724,820],backgroundColor:'#7b2fff',borderRadius:4},
+    {label:'Equipment Revenue',data:[152,280,290,315,350],backgroundColor:'#ffe600',borderRadius:4},
+    {label:'Corporate/Other',data:[125,107,141,143,154],backgroundColor:'#2166ac',borderRadius:4}
+  ]},options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'top',labels:{boxWidth:12}},tooltip:{mode:'index',intersect:false}},
+    scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,grid:{color:CB.grid},ticks:{callback:v=>'$'+v+'M'}}}}});
+
+  mk('ch-rev-growth',{type:'line',data:{labels:['FY2022','FY2023','FY2024','FY2025'],datasets:[
+    {label:'YoY Revenue Growth %',data:[59.6,14.4,10.3,12.1],borderColor:'#7b2fff',backgroundColor:'rgba(123,47,255,.12)',fill:true,tension:.4,pointRadius:6,borderWidth:2.5}
+  ]},options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.raw+'%'}}},
+    scales:{y:{grid:{color:CB.grid},ticks:{callback:v=>v+'%'}},x:{grid:{display:false}}}}});
+}
+
+// ═══ RATIOS ═══
+function initRatios(){
+  // charts handled by buildDupont and buildTornado
+}
+
+// ═══ DUPONT TREE ═══
+function buildDupont(){
+  const wrap=document.getElementById('dupont-tree');
+  if(!wrap)return;
+  const yrs=['FY2023','FY2024','FY2025'];
+  const data={
+    roe:['-116.2%','-79.9%','-45.3%'],
+    npm:['12.9%','14.6%','16.5%'],
+    at:['0.361x','0.385x','0.427x'],
+    em:['-24.96x','-14.25x','-6.42x'],
+    tax:['33.4%','30.3%','29.1%'],
+    capStr:['-4.0%','-7.0%','-15.6%'],
+    ppeTurn:['2.74x','2.79x','2.84x'],
+    wcTurn:['1.77x','1.75x','1.85x']
+  };
+  const nodeHTML=(lbl,vals,color)=>`
+    <div style="flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 8px;text-align:center;margin:3px;min-width:90px">
+      <div style="font-family:var(--mono);font-size:8.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px">${lbl}</div>
+      ${vals.map((v,i)=>`<div style="font-family:var(--mono);font-size:11px;font-weight:700;color:${i===2?(color||'var(--text)'):'var(--dim)'};">${v}</div>`).join('')}
+      <div style="font-family:var(--mono);font-size:8px;color:var(--muted);margin-top:3px">${yrs.join(' · ')}</div>
+    </div>`;
+  wrap.innerHTML=`
+  <div style="display:flex;justify-content:center;margin-bottom:0">
+    <div style="background:var(--purple-dim);border:2px solid var(--purple);border-radius:10px;padding:14px 28px;text-align:center;min-width:200px">
+      <div style="font-family:var(--mono);font-size:9px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Return on Equity (ROE)</div>
+      ${data.roe.map((v,i)=>`<div style="font-family:var(--mono);font-size:${i===2?18:13}px;font-weight:800;color:${i===2?'var(--yellow)':'var(--dim)'};">${v}</div>`).join('')}
+      <div style="font-family:var(--mono);font-size:8px;color:var(--muted);margin-top:3px">${yrs.join(' · ')}</div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:center;color:var(--dim);font-size:18px;margin:2px 0">= &nbsp;&nbsp; × &nbsp;&nbsp; ×</div>
+  <div style="display:flex;gap:0">
+    ${nodeHTML('Net Profit Margin',data.npm,'#4dac26')}
+    ${nodeHTML('Asset Turnover',data.at,'#2166ac')}
+    ${nodeHTML('Equity Multiplier',data.em,'#d01c8b')}
+  </div>
+  <div style="display:flex;justify-content:center;color:var(--dim);font-size:11px;margin:6px 0;font-family:var(--mono)">Level 3 Decomposition ↓</div>
+  <div style="display:flex;gap:0">
+    ${nodeHTML('Tax Burden Ratio',data.tax,'#f1a340')}
+    ${nodeHTML('Capital Struct. Impact',data.capStr,'#d01c8b')}
+    ${nodeHTML('PP&E Turnover',data.ppeTurn,'#2166ac')}
+    ${nodeHTML('Working Cap. Turnover',data.wcTurn,'#018571')}
+  </div>`;
+}
+
+// ═══ TORNADO CHART ═══
+function buildTornado(){
+  const wrap=document.getElementById('tornado-wrap');
+  if(!wrap)return;
+  // From Sensitivity sheet: ranked by ABS impact
+  const drivers=[
+    {lbl:'Revenue Growth',neg:-46,pos:62,neg$:'$44.01',pos$:'$133.22'},
+    {lbl:'SG&A % of Revenue',neg:2,pos:-2,neg$:'$83.95',pos$:'$80.07'},
+    {lbl:'Discount Rate (WACC)',neg:6,pos:-5,neg$:'$86.60',pos$:'$77.65'},
+    {lbl:'EV/EBITDA Multiple',neg:-6,pos:6,neg$:'$77.25',pos$:'$86.76'},
+  ];
+  const maxAbs=Math.max(...drivers.map(d=>Math.max(Math.abs(d.neg),Math.abs(d.pos))));
+  let html=`<div style="display:flex;align-items:center;margin-bottom:12px;font-family:var(--mono);font-size:9px;color:var(--dim);">
+    <div style="width:160px;text-align:right;padding-right:10px">Driver</div>
+    <div style="flex:1;display:flex;justify-content:space-between;padding:0 4px">
+      <span style="color:#d01c8b">−10% Change</span>
+      <span style="color:var(--dim)">Base: $82.01</span>
+      <span style="color:#2166ac">+10% Change</span>
+    </div>
+  </div>`;
+  drivers.forEach(d=>{
+    const negW=Math.abs(d.neg)/maxAbs*45;
+    const posW=Math.abs(d.pos)/maxAbs*45;
+    const negColor=d.neg<0?'#d01c8b':'#2166ac';
+    const posColor=d.pos>0?'#2166ac':'#d01c8b';
+    html+=`<div class="tornado-bar">
+      <div class="tornado-lbl">${d.lbl}</div>
+      <div class="tornado-track">
+        <div class="tornado-center"></div>
+        <div class="tornado-neg" style="width:${negW}%;background:${negColor};opacity:.8;right:50%;position:absolute;height:18px;border-radius:3px 0 0 3px;">
+          <div style="position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:9px;color:#fff;white-space:nowrap">${d.neg>0?'+':''}${d.neg}%</div>
+        </div>
+        <div class="tornado-pos" style="width:${posW}%;background:${posColor};opacity:.8;left:50%;position:absolute;height:18px;border-radius:0 3px 3px 0;">
+          <div style="position:absolute;left:4px;top:50%;transform:translateY(-50%);font-size:9px;color:#fff;white-space:nowrap">${d.pos>0?'+':''}${d.pos}%</div>
+        </div>
+      </div>
+    </div>`;
+  });
+  wrap.innerHTML=html;
+}
+
+// ═══ FORECAST CHARTS ═══
+function initForecast(){
+  // Fan chart
+  const hMo=["May'25","Jun'25","Jul'25","Aug'25","Sep'25","Oct'25","Nov'25","Dec'25","Jan'26","Feb'26","Mar'26","Apr'26","May'26"];
+  const fMo=["Jun'26","Jul'26","Aug'26","Sep'26","Oct'26","Nov'26","Dec'26","Jan'27","Feb'27","Mar'27","Apr'27","May'27"];
+  const hist=[55.1,53.8,52.0,48.5,45.2,47.8,49.5,51.0,50.8,52.1,51.4,49.7,48.4];
+  const bull=[null,...fMo.map((_,i)=>48.4+(75-48.4)*(i+1)/12)];
+  const base=[null,...fMo.map((_,i)=>48.4+(60.84-48.4)*(i+1)/12)];
+  const bear=[null,...fMo.map((_,i)=>48.4+(44-48.4)*(i+1)/12)];
+  const allLbl=[...hMo,...fMo];
+  const pad=(a,pre)=>[...Array(pre).fill(null),...a];
+  mk('ch-fan',{type:'line',data:{labels:allLbl,datasets:[
+    {label:'Actual Price',data:[...hist,...Array(fMo.length).fill(null)],borderColor:'#d01c8b',backgroundColor:'transparent',borderWidth:2.5,pointRadius:(ctx)=>ctx.dataIndex===hMo.length-1?5:2,pointBackgroundColor:'#d01c8b',tension:.3},
+    {label:'Bull $75.00',data:pad(bull,hMo.length),borderColor:'#4dac26',backgroundColor:'rgba(77,172,38,.08)',fill:'+1',borderWidth:2,borderDash:[6,3],pointRadius:(ctx)=>ctx.dataIndex===allLbl.length-1?5:0,pointBackgroundColor:'#4dac26',tension:.4},
+    {label:'Base $60.84',data:pad(base,hMo.length),borderColor:CB.gray,backgroundColor:'transparent',borderWidth:2,borderDash:[4,4],pointRadius:(ctx)=>ctx.dataIndex===allLbl.length-1?5:0,pointBackgroundColor:CB.gray,tension:.4},
+    {label:'Bear $44.00',data:pad(bear,hMo.length),borderColor:'rgba(208,28,139,.5)',backgroundColor:'rgba(208,28,139,.05)',fill:'-1',borderWidth:2,borderDash:[6,3],pointRadius:(ctx)=>ctx.dataIndex===allLbl.length-1?5:0,pointBackgroundColor:'rgba(208,28,139,.8)',tension:.4}
+  ]},options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false,callbacks:{label:c=>c.raw!=null?' '+c.dataset.label+': $'+c.raw.toFixed(2):null}}},
+    scales:{y:{grid:{color:CB.grid},min:36,max:82,ticks:{callback:v=>'$'+v}},x:{grid:{display:false},ticks:{maxTicksLimit:10,maxRotation:0}}},
+    animation:{onComplete:function(){
+      const ch=this;const ctx=ch.ctx;
+      // Draw endpoint price labels for forecast lines
+      const labels=[
+        {dsIdx:1,color:'#4dac26',txt:'$75.00'},
+        {dsIdx:2,color:CB.gray,txt:'$60.84'},
+        {dsIdx:3,color:'#d01c8b',txt:'$44.00'},
+        {dsIdx:0,color:'#d01c8b',txt:'$48.40'},
+      ];
+      ctx.save();ctx.font='bold 10px IBM Plex Mono';
+      labels.forEach(({dsIdx,color,txt})=>{
+        const ds=ch.data.datasets[dsIdx];
+        const lastIdx=ds.data.map((v,i)=>({v,i})).filter(x=>x.v!=null).pop();
+        if(!lastIdx)return;
+        const pt=ch.getDatasetMeta(dsIdx).data[lastIdx.i];
+        if(!pt)return;
+        ctx.fillStyle=color;
+        ctx.fillText(txt,pt.x+6,pt.y+4);
+      });
+      ctx.restore();
+    }}}});
+
+  // Football Field — VERTICAL floating bars (methods on X, price on Y)
+  const ffLbl=['DCF\n(Base)','EV/EBITDA\nComps','EV/Rev\nComps','P/E\nComps','Precedent\nTrans.','52-Wk\nRange','Analyst\nConsensus'];
+  const ffLo=[65,45,22,22,51.87,39.62,55];
+  const ffHi=[99,80,63,63,110.35,83.96,66];
+  const ffCol=['#7b2fff','#2166ac','#018571','#4dac26','#f1a340','#7a8499','#ffe600'];
+  mk('ch-ff',{type:'bar',data:{
+    labels:ffLbl,
+    datasets:[{
+      label:'Price Range',
+      data:ffLbl.map((_,i)=>[ffLo[i],ffHi[i]]),
+      backgroundColor:ffCol.map(c=>c+'bb'),
+      borderColor:ffCol,
+      borderWidth:1.5,
+      borderRadius:4,
+      borderSkipped:false,
+    }]
+  },options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},
+    tooltip:{callbacks:{
+      title:ctx=>ctx[0].label.replace('\n',' '),
+      label:ctx=>{const d=ctx.raw;return[' Low: $'+d[0].toFixed(2),' High: $'+d[1].toFixed(2),' Mid: $'+((d[0]+d[1])/2).toFixed(2)];}
+    }}},
+    scales:{
+      y:{min:0,max:130,grid:{color:CB.grid},ticks:{callback:v=>'$'+v},title:{display:true,text:'Implied Share Price ($)',color:CB.gray,font:{size:10}}},
+      x:{grid:{display:false},ticks:{font:{size:9},maxRotation:0}}
+    }}});
+
+  // Draw current price horizontal line on vertical football field
+  setTimeout(()=>{
+    const ch=CI['ch-ff'];if(!ch)return;
+    const orig=ch.draw.bind(ch);
+    ch.draw=function(){
+      orig();
+      const ctx=ch.ctx,ys=ch.scales.y;
+      const yp=ys.getPixelForValue(48.40);
+      const l=ch.chartArea.left,r=ch.chartArea.right;
+      ctx.save();
+      ctx.beginPath();ctx.moveTo(l,yp);ctx.lineTo(r,yp);
+      ctx.strokeStyle='#d01c8b';ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.stroke();
+      ctx.fillStyle='#d01c8b';ctx.font='bold 9px IBM Plex Mono';
+      ctx.fillText('Current $48.40',l+4,yp-5);
+      ctx.restore();
+    };ch.draw();
+  },200);
+}
+
+// ═══ HEATMAPS ═══
+function buildHeatmaps(){
+  const waccs=[7.0,7.5,8.0,8.5,9.0,9.5,10.0,10.5,11.0];
+  const tgrs=[1.0,1.5,2.0,2.5,3.0,3.5,4.0,4.5,5.0];
+
+  // FCFs calibrated to match Excel: base $245.8M growing at 13%/yr
+  // TV = average of GGM and EV/EBITDA exit (15,874.3M fixed exit), matching Excel's $11,377.1M avg TV
+  // Net Debt = $1,741.5M. Shares = 83.726M.
+  function dcfP(w,g){
+    const fcfBase=245.8, gr=0.13;
+    const fcfs=[0,1,2,3,4].map(i=>fcfBase*Math.pow(1+gr,i));
+    const pvFCF=fcfs.reduce((s,f,i)=>s+f/Math.pow(1+w/100,i+1),0);
+    const ggmTV=fcfs[4]*(1+g/100)/((w/100)-(g/100));
+    const exitTV=15874.3; // calibrated EV/EBITDA exit component
+    const avgTV=(ggmTV+exitTV)/2;
+    const pvTV=avgTV/Math.pow(1+w/100,5);
+    const eq=pvFCF+pvTV-1741.5;
+    return Math.max(0,eq/83.726).toFixed(2);
+  }
+
+  const all1=[];
+  waccs.forEach(w=>tgrs.forEach(g=>all1.push(+dcfP(w,g))));
+  const mn1=Math.min(...all1),mx1=Math.max(...all1);
+
+  function hc(v,mn,mx){
+    const t=Math.max(0,Math.min(1,(v-mn)/(mx-mn)));
+    if(t<.5){const p=t*2;return `rgb(${Math.round(177-50*p)},${Math.round(20+30*p)},${Math.round(20)})`;}
+    const p=(t-.5)*2;return `rgb(${Math.round(127-100*p)},${Math.round(50+130*p)},${Math.round(20+30*p)})`;
+  }
+
+  let h1=`<table class="hm-tbl"><thead><tr><th>WACC↓ / TGR→</th>`;
+  tgrs.forEach(g=>h1+=`<th>${g.toFixed(1)}%</th>`);h1+='</tr></thead><tbody>';
+  waccs.forEach(w=>{
+    h1+=`<tr><th>${w.toFixed(2)}%</th>`;
+    tgrs.forEach(g=>{
+      const v=+dcfP(w,g);
+      const cur=Math.abs(w-9.0)<.01&&Math.abs(g-3)<.01;
+      h1+=`<td style="background:${hc(v,mn1,mx1)}" ${cur?'class="cur"':''}title="WACC=${w}% TGR=${g}% → $${v}">$${v}</td>`;
+    });h1+='</tr>';
+  });h1+='</tbody></table>';
+  const w1=document.getElementById('hm1');if(w1)w1.innerHTML=h1;
+
+  // HM2: Revenue Growth vs EV/EBITDA exit multiple
+  // EBITDA FY2025 = $550.5M. Grow at rg% for 5 years → apply exit multiple.
+  // Net Debt = $1,741.5M. Shares = 83.726M.
+  const rgs=[6,8,10,12,13,14,16,18,20];
+  const mults=[9,10,11,12,12.8,13,14,15,16];
+  function sp2(rg,m){
+    const ebitda30=550.5*Math.pow(1+rg/100,5);
+    const ev=ebitda30*m;
+    const eq=ev-1741.5;
+    return Math.max(0,eq/83.726).toFixed(2);
+  }
+
+  const all2=[];rgs.forEach(r=>mults.forEach(m=>all2.push(+sp2(r,m))));
+  const mn2=Math.min(...all2),mx2=Math.max(...all2);
+  let h2=`<table class="hm-tbl"><thead><tr><th>RevGr↓ / EV/EBITDA→</th>`;
+  mults.forEach(m=>h2+=`<th>${m}x</th>`);h2+='</tr></thead><tbody>';
+  rgs.forEach(r=>{
+    h2+=`<tr><th>${r}%</th>`;
+    mults.forEach(m=>{
+      const v=+sp2(r,m);
+      const cur=(r===13&&m===12.8);
+      h2+=`<td style="background:${hc(v,mn2,mx2)}" ${cur?'class="cur"':''}title="RevGr=${r}% EV/EBITDA=${m}x → $${v}">$${v}</td>`;
+    });h2+='</tr>';
+  });h2+='</tbody></table>';
+  const w2=document.getElementById('hm2');if(w2)w2.innerHTML=h2;
+}
+
+// ═══ COMPS ═══
+function initComps(){
+  mk('ch-mktshare',{type:'bar',data:{
+    labels:['Planet Fitness (PLNT)','Life Time (LTH)','Peloton (PTON)','Xponential (XPOF)','Beachbody (BODI)','WW International (WW)'],
+    datasets:[{label:'US Market Share %',data:[27,8,4,2,1,2],
+      backgroundColor:['#7b2fff','#2166ac','#018571','#4dac26','#f1a340','#7a8499'],borderRadius:5}]
+  },options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' ~'+c.raw+'% market share'}}},
+    scales:{x:{grid:{color:CB.grid},ticks:{callback:v=>v+'%'},max:35},y:{grid:{display:false}}}}});
+}
+
+// ═══ STATS ═══
+function initStats(){
+  mk('ch-buyback',{type:'bar',data:{
+    labels:['FY2022','FY2023','FY2024','FY2025'],
+    datasets:[{label:'Share Buybacks ($M)',data:[94.3,125.0,300.2,500.4],
+      backgroundColor:['rgba(123,47,255,.5)','rgba(123,47,255,.65)','rgba(123,47,255,.8)','#7b2fff'],borderRadius:5}]
+  },options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' $'+c.raw+'M'}}},
+    scales:{y:{grid:{color:CB.grid},ticks:{callback:v=>'$'+v+'M'}},x:{grid:{display:false}}}}});
+}
+
+// ═══ INIT ON LOAD ═══
+window.addEventListener('load',()=>{
+  initOverview();
+  setTimeout(()=>{
+    const n=document.getElementById('gauge-needle');
+    if(n){n.style.transition='none';n.style.transformOrigin='200px 210px';n.style.transform='rotate(0deg)';}
+  },50);
+});
+</script>
+</body>
+</html>

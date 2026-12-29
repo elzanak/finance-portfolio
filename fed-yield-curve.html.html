@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>After the Hike: Fed Policy, the Yield Curve and Investors</title>
+<style>
+:root{
+  --bg:#0a101c; --bg2:#0e1626; --card:#131c30; --card2:#18233b; --line:#25324f;
+  --text:#e7ecf6; --muted:#9fadc8; --faint:#6f7e9c;
+  --teal:#2dd4bf; --amber:#fbbf24; --coral:#fb7185; --blue:#7aa7ff; --green:#4ade80;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--blue)}
+a:hover{color:#a9c4ff}
+h1,h2,h3,h4{line-height:1.25;margin:0 0 .5em}
+p{margin:.5em 0 1em}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+/* nav */
+nav{position:sticky;top:0;z-index:50;background:rgba(10,16,28,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;align-items:center;overflow-x:auto;padding-top:10px;padding-bottom:10px}
+nav .brand{font-weight:700;color:var(--teal);margin-right:12px;white-space:nowrap;font-size:.9rem;letter-spacing:.04em}
+nav a{color:var(--muted);text-decoration:none;padding:6px 12px;border-radius:8px;font-size:.9rem;white-space:nowrap}
+nav a:hover{color:var(--text);background:var(--card)}
+nav a.active{color:#04201c;background:var(--teal);font-weight:600}
+
+/* header */
+header.hero{background:radial-gradient(1200px 500px at 20% -10%,#1b2d52 0,transparent 60%),var(--bg);padding:56px 0 40px;border-bottom:1px solid var(--line)}
+.kicker{color:var(--teal);font-weight:600;letter-spacing:.12em;text-transform:uppercase;font-size:.78rem}
+h1{font-size:clamp(1.9rem,4.2vw,3rem);margin:.3em 0 .4em}
+.sub{color:var(--muted);max-width:820px;font-size:1.05rem}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:26px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+.box h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:.5em}
+.box .big{font-size:1.15rem}
+blockquote{margin:0;padding-left:14px;border-left:3px solid var(--amber);font-size:1.05rem}
+.team{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.team span{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.88rem}
+.verdict-badge{display:inline-flex;align-items:center;gap:8px;margin-top:22px;text-decoration:none;background:rgba(251,191,36,.12);border:1px solid var(--amber);color:var(--amber);padding:8px 16px;border-radius:999px;font-weight:600}
+.flow{display:flex;align-items:stretch;gap:0;margin-top:30px;flex-wrap:wrap}
+.flow a{flex:1 1 180px;text-decoration:none;color:var(--text);background:var(--card);border:1px solid var(--line);padding:12px 14px;position:relative;margin-right:18px;border-radius:10px}
+.flow a:last-child{margin-right:0}
+.flow a:not(:last-child)::after{content:"→";position:absolute;right:-17px;top:50%;transform:translateY(-50%);color:var(--teal);font-size:1.1rem;z-index:2}
+.flow a:hover{border-color:var(--teal)}
+.flow small{display:block;color:var(--muted);font-size:.78rem}
+.flow b{font-size:.95rem}
+
+/* panels */
+section.panel{padding:56px 0 20px;border-bottom:1px solid var(--line)}
+.ph{display:flex;gap:16px;align-items:flex-start;margin-bottom:22px}
+.num{flex:none;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:1.3rem;color:#06121f}
+.p1 .num{background:var(--blue)} .p2 .num{background:var(--teal)} .p3 .num{background:var(--amber)} .p4 .num{background:var(--coral)}
+.ph h2{font-size:clamp(1.4rem,2.6vw,1.9rem);margin:0}
+.ph p{color:var(--muted);margin:.2em 0 0}
+.carry{background:var(--bg2);border:1px dashed var(--line);border-radius:10px;padding:10px 14px;color:var(--muted);font-size:.92rem;margin:0 0 22px}
+.carry b{color:var(--text)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stack>*+*{margin-top:18px}
+h3.sec{font-size:1.1rem;margin:30px 0 12px;color:var(--text)}
+.src{font-size:.78rem;color:var(--faint);margin-top:10px}
+.src a{color:var(--muted)}
+.tag{display:inline-block;font-size:.72rem;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);vertical-align:middle;margin-left:6px}
+
+/* stat tiles */
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.tile .k{color:var(--muted);font-size:.8rem}
+.tile .v{font-size:1.7rem;font-weight:700;line-height:1.2}
+.tile .d{font-size:.82rem;color:var(--muted)}
+.up{color:var(--coral)} .down{color:var(--teal)} .amb{color:var(--amber)}
+
+/* timeline */
+.timeline{display:grid;grid-template-columns:repeat(5,1fr);gap:0;position:relative;margin:6px 0}
+.timeline::before{content:"";position:absolute;left:0;right:0;top:13px;height:2px;background:var(--line)}
+.tl{position:relative;padding:34px 10px 0 0}
+.tl::before{content:"";position:absolute;top:6px;left:0;width:16px;height:16px;border-radius:50%;background:var(--bg);border:3px solid var(--blue)}
+.tl.hike::before{border-color:var(--coral);background:var(--coral)}
+.tl .dt{font-weight:700;font-size:.9rem}
+.tl .ev{font-size:.85rem;color:var(--muted);line-height:1.45}
+.tl .rg{display:inline-block;margin-top:4px;font-size:.78rem;padding:1px 8px;border-radius:6px;background:var(--card2);border:1px solid var(--line)}
+
+/* details */
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0}
+details+details{margin-top:10px}
+summary{cursor:pointer;padding:13px 16px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--teal);font-size:1.3rem;line-height:1}
+details[open] summary::after{content:"–"}
+details .in{padding:0 16px 14px;color:var(--text)}
+details .in p{color:#c9d3e8}
+
+/* tabs / controls */
+.tabs{display:inline-flex;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+.tabs button{background:none;border:0;color:var(--muted);padding:7px 14px;border-radius:8px;cursor:pointer;font:inherit;font-size:.9rem}
+.tabs button:hover{color:var(--text)}
+.tabs button[aria-pressed="true"]{background:var(--teal);color:#04201c;font-weight:600}
+.tabs.amber button[aria-pressed="true"]{background:var(--amber);color:#201400}
+.tabs.blue button[aria-pressed="true"]{background:var(--blue);color:#06121f}
+
+/* charts */
+.chart{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.chart h4{font-size:1rem;margin:0 0 2px}
+.chart .cap{color:var(--muted);font-size:.84rem;margin-bottom:8px}
+.cwrap{position:relative}
+.cwrap svg{width:100%;height:auto;display:block;overflow:visible}
+.tt{position:absolute;pointer-events:none;background:#06101f;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:.82rem;white-space:nowrap;opacity:0;transition:opacity .08s;z-index:5;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.84rem;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+svg text{fill:var(--muted);font-size:12px;font-family:inherit}
+svg .gl{stroke:var(--line);stroke-width:1}
+svg .val{fill:var(--text);font-weight:600}
+
+/* tables */
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--card2);color:var(--muted);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.hl td{background:rgba(45,212,191,.07)}
+.hide-banks .c-banks,.hide-funds .c-funds{display:none}
+
+/* calculators */
+.calc{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.calc label{display:block;color:var(--muted);font-size:.85rem;margin-bottom:4px}
+input[type=range]{width:100%;accent-color:var(--teal)}
+.out{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}
+.out .tile{flex:1 1 140px;background:var(--bg2)}
+code,.formula{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:block;overflow-x:auto;margin:8px 0;color:#cfe0ff}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btn{background:var(--card2);border:1px solid var(--line);color:var(--text);padding:6px 12px;border-radius:8px;cursor:pointer;font:inherit;font-size:.85rem}
+.btn:hover{border-color:var(--teal)}
+
+/* callouts */
+.note{border-left:3px solid var(--amber);background:rgba(251,191,36,.07);padding:10px 14px;border-radius:0 10px 10px 0;font-size:.92rem;margin:14px 0}
+.note.info{border-color:var(--blue);background:rgba(122,167,255,.07)}
+.note.ok{border-color:var(--teal);background:rgba(45,212,191,.07)}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.78rem;font-weight:600}
+.pill.ok{background:rgba(45,212,191,.15);color:var(--teal)}
+.pill.part{background:rgba(251,191,36,.15);color:var(--amber)}
+.pill.no{background:rgba(251,113,133,.15);color:var(--coral)}
+
+/* verdict */
+.verdict{text-align:center;background:linear-gradient(180deg,#1b2540,var(--card));border:1px solid var(--amber);border-radius:var(--radius);padding:28px 20px;margin-bottom:22px}
+.verdict .vv{font-size:clamp(2rem,5vw,3.2rem);font-weight:800;color:var(--amber);line-height:1.1}
+.verdict .vs{color:var(--muted);max-width:720px;margin:10px auto 0}
+.score{display:flex;flex-direction:column;gap:8px}
+.score .row{display:flex;gap:10px;align-items:flex-start;font-size:.92rem}
+.score .row .pill{flex:none;margin-top:2px}
+
+/* refs */
+ol.refs{padding-left:1.4em;color:var(--muted);font-size:.92rem}
+ol.refs li{margin-bottom:8px}
+ol.refs li:target{background:rgba(45,212,191,.12);border-radius:6px;outline:2px solid var(--teal)}
+footer{padding:36px 0 60px;color:var(--faint);font-size:.85rem}
+.top{position:fixed;right:16px;bottom:16px;background:var(--card2);border:1px solid var(--line);color:var(--text);width:40px;height:40px;border-radius:50%;display:grid;place-items:center;text-decoration:none;z-index:40}
+
+@media (max-width:900px){
+  .hero-grid,.grid2,.grid3{grid-template-columns:1fr}
+  .grid4{grid-template-columns:1fr 1fr}
+  .timeline{grid-template-columns:1fr;gap:14px}
+  .timeline::before{display:none}
+  .tl{padding:0 0 0 28px}.tl::before{top:4px}
+  .flow a:not(:last-child)::after{display:none}
+  .flow a{margin-right:0;margin-bottom:8px}
+}
+@media print{nav,.top{display:none}details{break-inside:avoid}}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+</style>
+</head>
+<body>
+
+<nav aria-label="Poster sections">
+  <div class="wrap">
+    <span class="brand">FED → MARKET → INSTITUTION</span>
+    <a href="#top">Header</a>
+    <a href="#signal">1 · Signal</a>
+    <a href="#market">2 · Market</a>
+    <a href="#institution">3 · Institution</a>
+    <a href="#verdict">4 · Verdict</a>
+    <a href="#references">References</a>
+  </div>
+</nav>
+
+<!-- ============ HEADER ============ -->
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="kicker">Financial Markets and Institutions · Team Research Poster</div>
+    <h1>After the Hike: How a Hawkish Fed Reshaped the Yield Curve, and Who Felt It</h1>
+    <p class="sub">Three linked projects (the Fed's signal, the Treasury market's response, and the exposure of banks and bond funds) combined to answer one question.</p>
+
+    <div class="hero-grid">
+      <div class="box">
+        <h3>Central research question</h3>
+        <div class="big">What happens to the yield curve after a monetary policy change, and how does it affect investors?</div>
+      </div>
+      <div class="box">
+        <h3>Original kickoff prediction <span class="tag">verbatim, Project 1</span></h3>
+        <blockquote>“Our kickoff prediction is that the Fed's stance is hawkish: policy will stay tight, and rates will stay high until inflation clearly falls.”</blockquote>
+      </div>
+    </div>
+
+    <div class="team" aria-label="Team members">
+      <span>April French</span><span>Anna Nguyen</span><span>Aaliyah Chantharangsy</span><span>Elzana Kunovac</span><span>Kyleah Kukolka</span><span>Minh Thu Vu</span>
+    </div>
+
+    <a class="verdict-badge" href="#verdict">Verdict: Partially held →</a>
+
+    <div class="flow" aria-label="Research story">
+      <a href="#signal"><b>1 · The Fed</b><small>Communication, stance, determinants</small></a>
+      <a href="#market"><b>2 · Treasury yields</b><small>2-year and 10-year response</small></a>
+      <a href="#institution"><b>3 · Banks and bond funds</b><small>Margins, losses, duration</small></a>
+      <a href="#verdict"><b>4 · Investors</b><small>Verdict and outlook</small></a>
+    </div>
+  </div>
+</header>
+
+<!-- ============ PANEL 1 ============ -->
+<section class="panel p1" id="signal">
+<div class="wrap">
+  <div class="ph"><div class="num">1</div>
+    <div><h2>The Signal: Federal Reserve Policy</h2>
+    <p>What the Fed said and did, and what should have happened to rates as a result.</p></div></div>
+
+  <h3 class="sec" style="margin-top:0">Policy communications and stance: hawkish</h3>
+  <p>The team reviewed six Fed communications from May through September 2026: Governor Cook's remarks, meeting records, policy statements and the September press conference. The Fed moved from holding its target range at 3.50%–3.75% to raising it to 3.75%–4.00% on September 16 in a 12–0 vote. We read this as hawkish: the Fed put more weight on persistent inflation than on near-term easing.</p>
+
+  <div class="chart">
+    <h4>Fed policy timeline, May–October 2026</h4>
+    <div class="cap">Select an event for details. Hike shown in red.</div>
+    <div class="timeline" id="timeline"></div>
+    <div class="note info" id="tlDetail" style="margin-bottom:0"></div>
+    <div class="src">Sources: <a href="#ref-cook">Cook (2026)</a> · <a href="#ref-min0617">FOMC minutes (2026a)</a> · <a href="#ref-st0729">July statement (2026b)</a> · <a href="#ref-st0916">Sept. statement (2026c)</a> · <a href="#ref-pc0916">Press conference (2026d)</a> · <a href="#ref-st1028">Oct. statement (2026e)</a></div>
+  </div>
+
+  <h3 class="sec">Economic indicators cited in Fed communications</h3>
+  <div class="grid4">
+    <div class="tile"><div class="k">Total PCE inflation (annual)</div><div class="v up">3.8% → 3.6%</div><div class="d">May (Cook) → Sept. (discussed)</div></div>
+    <div class="tile"><div class="k">Core PCE inflation</div><div class="v up">3.3% → 3.2%</div><div class="d">May → Sept. · both approximate</div></div>
+    <div class="tile"><div class="k">Unemployment rate</div><div class="v">~4.1%</div><div class="d">September discussion</div></div>
+    <div class="tile"><div class="k">2026 GDP growth (projected)</div><div class="v">2.3%</div><div class="d">September projection</div></div>
+  </div>
+  <div class="src">Sources: <a href="#ref-cook">Cook (2026)</a>; <a href="#ref-pc0916">Board of Governors (2026d)</a>. In May, Cook said inflation was “clearly moving in the wrong direction.” In September, Chair Warsh described it as too high for too long.</div>
+  <div class="note ok">Inflation eased only slightly, from about 3.8% to 3.6% on total PCE, and stayed well above target. That is why the team read the Fed as hawkish rather than ready to ease.</div>
+
+  <h3 class="sec">Two determinants of interest rates</h3>
+  <details open>
+    <summary>1 · Inflation expectations and expected Fed policy</summary>
+    <div class="in"><p>When inflation is expected to stay high, investors may require higher yields, particularly on long maturities. If investors instead grow confident that inflation will slow and policy will ease, shorter-term yields can fall even while the current Fed target remains elevated. The June minutes noted particularly strong upward movement at shorter maturities, which supports the importance of near-term policy expectations (<a href="#ref-min0617">Board of Governors, 2026a</a>).</p></div>
+  </details>
+  <details>
+    <summary>2 · Demand for capital and term premiums</summary>
+    <div class="in"><p>The team highlighted borrowing demand for AI and data-center investment, alongside government borrowing, as possible upward pressure on longer-term yields. More capital demand and uncertainty about future inflation can raise the compensation investors require to hold longer bonds (<a href="#ref-cook">Cook, 2026</a>; <a href="#ref-pc0916">Board of Governors, 2026d</a>).</p>
+    <div class="note">These are plausible mechanisms, not proof that either determinant caused the observed yield changes.</div></div>
+  </details>
+
+  <h3 class="sec">Two scenarios, tested in Panel 2</h3>
+  <p>Team members explored two possible curve paths. We kept both as scenarios and test them against dated 2-year and 10-year Treasury data, without claiming every member made the same individual prediction.</p>
+  <div class="tabs blue" role="group" aria-label="Scenario">
+    <button aria-pressed="true" data-sc="flat">Flattening</button>
+    <button aria-pressed="false" data-sc="steep">Steepening</button>
+  </div>
+  <div class="box" style="margin-top:12px" id="scBox"></div>
+
+  <div class="note ok" style="margin-top:22px"><b>Panel 1 expectation:</b> policy stays tight until inflation clearly improves. Long yields could stay elevated or rise and the curve could steepen. Existing bond prices are vulnerable to rising yields, and stock valuations could face higher discount rates, although earnings and growth expectations also matter (<a href="#ref-pc0916">Board of Governors, 2026d</a>; <a href="#ref-sec">SEC, 2013</a>).</div>
+</div>
+</section>
+
+<!-- ============ PANEL 2 ============ -->
+<section class="panel p2" id="market">
+<div class="wrap">
+  <div class="ph"><div class="num">2</div>
+    <div><h2>The Market: U.S. Treasury Yields</h2>
+    <p>Did the curve flatten or steepen after the September 16 hike?</p></div></div>
+  <div class="carry"><b>From Panel 1:</b> a hawkish Fed implied tight policy, with the curve either flattening (short rates react most) or steepening (term premium and inflation expectations dominate). We test both with daily data.</div>
+
+  <h3 class="sec" style="margin-top:0">Daily 2-year and 10-year Treasury yields</h3>
+  <p>We selected daily 2-year and 10-year observations to answer the yield-curve question directly. September 16 is the announcement-day baseline, not a later reading. The spread equals the 10-year yield minus the 2-year yield.</p>
+
+  <div class="grid2" style="align-items:start">
+    <div class="chart">
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
+        <div><h4 id="dailyTitle">Treasury yields, Sept. 16 – Nov. 5, 2026</h4><div class="cap" id="dailyCap">Percent per year · hover or tap a point</div></div>
+        <div class="tabs" role="group" aria-label="Chart view">
+          <button aria-pressed="true" data-v="yields">Yields</button>
+          <button aria-pressed="false" data-v="spread">Spread</button>
+        </div>
+      </div>
+      <div class="cwrap" id="dailyChart"></div>
+      <div class="legend" id="dailyLegend"></div>
+      <div class="src">Source: <a href="#ref-dgs2">FRED DGS2</a>, <a href="#ref-dgs10">FRED DGS10</a>; <a href="#ref-tsy">U.S. Treasury (2026)</a>. Four selected dates only, so lines connect observations and do not show every trading day.</div>
+    </div>
+
+    <div class="stack">
+      <div class="tblwrap"><table>
+        <thead><tr><th>Date, 2026</th><th class="n">2-year</th><th class="n">10-year</th><th class="n">10Y − 2Y (pp)</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>Sept. 16 · Fed announcement</td><td class="n">4.74%</td><td class="n">5.01%</td><td class="n">0.27</td></tr>
+          <tr><td>Sept. 30</td><td class="n">4.88%</td><td class="n">5.29%</td><td class="n">0.41</td></tr>
+          <tr><td>Oct. 15</td><td class="n">4.77%</td><td class="n">5.10%</td><td class="n">0.33</td></tr>
+          <tr><td>Nov. 5</td><td class="n">4.46%</td><td class="n">4.84%</td><td class="n">0.38</td></tr>
+        </tbody></table></div>
+      <div class="grid3" style="grid-template-columns:repeat(3,1fr);gap:10px">
+        <div class="tile"><div class="k">2-year change</div><div class="v down">−28 bp</div><div class="d">4.74% → 4.46%</div></div>
+        <div class="tile"><div class="k">10-year change</div><div class="v down">−17 bp</div><div class="d">5.01% → 4.84%</div></div>
+        <div class="tile"><div class="k">Spread change</div><div class="v amb">+11 bp</div><div class="d">0.27 → 0.38 pp</div></div>
+      </div>
+      <div class="note ok"><b>Result: bull steepening overall.</b> Both yields fell from Sept. 16 to Nov. 5, but the 2-year fell more, so the curve steepened. Right after the announcement both yields rose (10-year to 5.29% on Sept. 30), so the market's early reaction differed from its later path.</div>
+    </div>
+  </div>
+
+  <h3 class="sec">Monthly averages: a different window, not a contradiction</h3>
+  <div class="grid2" style="align-items:start">
+    <div class="chart">
+      <h4>Monthly average Treasury yields, Aug.–Oct. 2026</h4>
+      <div class="cap">Percent per year · monthly averages</div>
+      <div class="cwrap" id="monthlyChart"></div>
+      <div class="legend" id="monthlyLegend"></div>
+      <div class="src">Source: <a href="#ref-tb3ms">FRED TB3MS</a>, <a href="#ref-dgs10">DGS10</a>, <a href="#ref-gs30">GS30</a>.</div>
+    </div>
+    <div class="stack">
+      <div class="tblwrap"><table>
+        <thead><tr><th>Month 2026</th><th class="n">3-month bill</th><th class="n">10-year</th><th class="n">30-year</th></tr></thead>
+        <tbody>
+          <tr><td>Aug.</td><td class="n">3.72%</td><td class="n">4.68%</td><td class="n">5.22%</td></tr>
+          <tr><td>Sept.</td><td class="n">3.94%</td><td class="n">4.99%</td><td class="n">5.37%</td></tr>
+          <tr><td>Oct.</td><td class="n">4.05%</td><td class="n">5.13%</td><td class="n">5.47%</td></tr>
+        </tbody></table></div>
+      <p>Monthly average yields kept rising through October, with smaller increases each month. A slower increase is not a decline. The late-period decline appears in the daily series, so both views are consistent once their measurement windows are separated.</p>
+      <div class="note">The 3-month bill is quoted on a discount basis and the longer maturities on an investment basis. We use these series to discuss direction, not as identical quotation conventions.</div>
+    </div>
+  </div>
+
+  <h3 class="sec">Financial concepts (Chapters 5–8)</h3>
+  <div class="grid2">
+    <details open><summary>Term structure of interest rates</summary><div class="in"><p>Short maturities are more closely tied to expectations of Fed policy. Longer maturities also reflect expected inflation, term premiums and maturity-related price risk (<a href="#ref-batebi">Batebi, 2026</a>).</p></div></details>
+    <details open><summary>Inverse price–yield relationship</summary><div class="in"><p>When the required yield falls, the price of an existing fixed-coupon bond generally rises, and the reverse holds when it rises (<a href="#ref-batebi">Batebi, 2026</a>; <a href="#ref-sec">SEC, 2013</a>).</p></div></details>
+  </div>
+
+  <h3 class="sec">Hypothetical calculation: repricing a 10-year bond</h3>
+  <div class="calc">
+    <p style="margin-top:0">Assume a hypothetical 10-year bond with $1,000 face value and a 4% annual coupon paid semiannually ($20 per period), with 20 remaining periods. Remaining maturity is held constant when repricing at the two market yields.</p>
+    <div class="grid2" style="align-items:start">
+      <div>
+        <label for="yld">Market yield (annual, semiannual compounding): <b id="yldV">5.29%</b></label>
+        <input type="range" id="yld" min="3" max="7" step="0.01" value="5.29">
+        <div class="btnrow">
+          <button class="btn" data-y="5.29">Use 5.29% (team case 1)</button>
+          <button class="btn" data-y="4.94">Use 4.94% (team case 2)</button>
+          <button class="btn" data-y="4">Use 4.00% (par)</button>
+        </div>
+        <code id="fml"></code>
+      </div>
+      <div>
+        <div class="out">
+          <div class="tile"><div class="k">Bond price</div><div class="v" id="pr">$900.81</div></div>
+          <div class="tile"><div class="k">vs. price at 5.29%</div><div class="v" id="pd">$0.00</div><div class="d" id="pp">0.00%</div></div>
+        </div>
+        <div class="tblwrap" style="margin-top:12px"><table>
+          <thead><tr><th>Yield</th><th class="n">Price</th></tr></thead>
+          <tbody><tr><td>5.29%</td><td class="n">$900.81</td></tr><tr><td>4.94%</td><td class="n">$926.52</td></tr><tr><td><b>Change</b></td><td class="n"><b>+$25.71 (+2.85%)</b></td></tr></tbody></table></div>
+      </div>
+    </div>
+    <div class="note">These are hypothetical repricings, not observed trading prices or the realized holding-period return of any specific Treasury issue. <b>Open item:</b> 5.29% matches the Sept. 30 10-year yield, but 4.94% does not match any tabulated observation (Nov. 5 is 4.84%). The team should confirm where 4.94% comes from before submission. The calculation itself is correct for the yields given.</div>
+  </div>
+
+  <h3 class="sec">Expected vs. actual market response</h3>
+  <div class="tblwrap"><table>
+    <thead><tr><th>Panel 1 expectation</th><th>What the data showed</th><th>Match</th></tr></thead>
+    <tbody>
+      <tr><td>Policy stays tight</td><td>Hike on Sept. 16, hold on Oct. 28 (Panel 1)</td><td><span class="pill ok">Held</span></td></tr>
+      <tr><td>Curve steepens</td><td>10Y − 2Y widened from 0.27 to 0.38 pp</td><td><span class="pill ok">Held</span></td></tr>
+      <tr><td>Long yields stay high or rise</td><td>10-year rose to 5.29% (Sept. 30), then fell to 4.84% by Nov. 5, below its 5.01% baseline</td><td><span class="pill part">Partial</span></td></tr>
+      <tr><td>Steepening driven by long-end rise</td><td>Steepening came from a larger fall in the 2-year (−28 bp vs −17 bp)</td><td><span class="pill no">Different</span></td></tr>
+    </tbody></table></div>
+  <div class="src">Source: team analysis of the FRED DGS2 / DGS10 data above.</div>
+  <details style="margin-top:14px"><summary>Interpretation and limits</summary><div class="in">
+    <p>Expectations about future Fed moves and inflation may have outweighed the initial hike signal. Falling long-term Treasury yields can put downward pressure on mortgage rates and support asset valuations, but we did not collect mortgage-rate or equity data, so these remain possible channels.</p>
+    <p>October CPI data was released after the Nov. 5 yield observation and should not be treated as the cause of that earlier move.</p></div></details>
+</div>
+</section>
+
+<!-- ============ PANEL 3 ============ -->
+<section class="panel p3" id="institution">
+<div class="wrap">
+  <div class="ph"><div class="num">3</div>
+    <div><h2>The Institution: Banks and Bond Funds</h2>
+    <p>How yield moves reach the balance sheets and portfolios of two institution types.</p></div></div>
+  <div class="carry"><b>From Panel 2:</b> yields rose right after the hike, then fell. Banks hold fixed-rate securities whose value moves with yields. Bond funds hold a portfolio whose price moves with yields, and the size of the move depends on duration.</div>
+
+  <div class="grid3">
+    <div class="tile"><div class="k">Commercial banks · 3 members on JPMorgan Chase, 1 on Bank of America</div><div class="v" style="font-size:1.15rem">2026 rate-hike window</div><div class="d">Q2 → Q3 2026</div></div>
+    <div class="tile"><div class="k">Bond funds · 2 members on Vanguard Total Bond Market</div><div class="v" style="font-size:1.15rem">BND and VBTLX share classes · 2025 easing window</div><div class="d">Sept. 2025 → Dec. 2025</div></div>
+    <div class="note" style="margin:0"><b>Not the same event.</b> The commercial-bank evidence covers the 2026 hawkish hike. The fund evidence covers a separate 2025 easing period. We compare institution types but do not treat these as identical event studies.</div>
+  </div>
+
+  <h3 class="sec">Four-indicator comparison</h3>
+  <div class="tabs amber" role="group" aria-label="Institution filter" id="instTabs">
+    <button aria-pressed="true" data-f="both">Both</button>
+    <button aria-pressed="false" data-f="banks">Commercial banks</button>
+    <button aria-pressed="false" data-f="funds">Vanguard funds</button>
+  </div>
+  <div class="tblwrap" style="margin-top:12px" id="instTbl"><table>
+    <thead><tr><th>Indicator</th><th class="c-banks">Commercial banks · 2026 hike window</th><th class="c-funds">Vanguard funds · 2025 easing window</th></tr></thead>
+    <tbody>
+      <tr><td><b>1. Profitability / returns</b></td><td class="c-banks">JPM net interest margin 2.40% → 2.48%<br>BAC net interest yield 2.08% → 2.16%</td><td class="c-funds">VBTLX monthly return +1.05% (Sept.) → +0.64% (Oct.); separate monthly observations</td></tr>
+      <tr><td><b>2. Liquidity / funding</b></td><td class="c-banks">JPM average deposits $2.69T → $2.73T<br>BAC total deposits $2.025T → $2.039T</td><td class="c-funds">VBTLX quarterly net flows $10.68B (Q3) → $11.09B (Q4)</td></tr>
+      <tr><td><b>3. Asset values</b></td><td class="c-banks">JPM HTM unrealized losses $18.2B → $25.9B<br>BAC unrealized bond losses $82.10B → $103.91B</td><td class="c-funds">VBTLX net assets $373.6B (Sept. 30) → $384.1B (Dec. 31)<br>BND share price $74.72 (Sept. 16) → $74.37 (Sept. 30)</td></tr>
+      <tr><td><b>4. Interest-rate risk</b></td><td class="c-banks">JPM AFS unrealized losses $2.6B → $13.0B (different measure from HTM)<br>BAC 2025 bond losses $93.15B → $80.26B during a separate easing period</td><td class="c-funds">VBTLX estimated duration 5.76 → 5.70 years (Sept. 30 → Dec. 31)</td></tr>
+    </tbody></table></div>
+  <div class="src">Sources: <a href="#ref-jpm8k">JPM Q3 2026 supplement</a> (Oct. 13) · <a href="#ref-jpm10q2">JPM 10-Q Q2</a> · <a href="#ref-jpm10q3">JPM 10-Q Q3</a> · <a href="#ref-bac8k">BAC Q3 2026 supplement</a> (Oct. 14) · <a href="#ref-bac25q2">BAC Q2 2025</a> · <a href="#ref-bac25q4">BAC Q4 2025</a> · <a href="#ref-vgsep">Vanguard N-PORT, Sept. 30, 2025</a> · <a href="#ref-vgdec">Vanguard N-PORT, Dec. 31, 2025</a> · <a href="#ref-bnd">BND price history</a>. Measures and time windows are not directly interchangeable.</div>
+
+  <h3 class="sec">Before and after: banks, 2026 hike window</h3>
+  <div class="grid2">
+    <div class="chart">
+      <h4>Net interest margin / yield</h4>
+      <div class="cap">Percent · Q2 2026 vs. Q3 2026</div>
+      <div class="cwrap" id="barNim"></div>
+      <div class="legend"><span><i style="background:#5b6b8c"></i>Q2 2026</span><span><i style="background:var(--amber)"></i>Q3 2026</span></div>
+      <div class="src">Sources: JPM and BAC filings above. JPM reports net interest margin, BAC net interest yield, so they are not identical measures.</div>
+    </div>
+    <div class="chart">
+      <h4>Unrealized securities losses</h4>
+      <div class="cap">US$ billions · Q2 2026 vs. Q3 2026</div>
+      <div class="cwrap" id="barLoss"></div>
+      <div class="legend"><span><i style="background:#5b6b8c"></i>Q2 2026</span><span><i style="background:var(--coral)"></i>Q3 2026</span></div>
+      <div class="src">Sources: JPM and BAC filings above. JPM HTM and AFS are separate series and must not be added together.</div>
+    </div>
+  </div>
+
+  <h3 class="sec">Theory applied</h3>
+  <details open><summary>Commercial banks: asset-liability management and duration mismatch</summary><div class="in">
+    <p>JPMorgan's margin rose 0.08 percentage points and Bank of America's net interest yield rose 0.08 percentage points across Q2–Q3 2026. Deposits also increased, so these funding measures stayed supported. At the same time, higher market yields reduced the fair value of existing fixed-rate securities.</p>
+    <div class="tblwrap"><table><thead><tr><th>Measure</th><th class="n">Change</th><th>Note</th></tr></thead><tbody>
+      <tr><td>JPM HTM unrealized losses</td><td class="n">+$7.7B</td><td>$25.9B − $18.2B</td></tr>
+      <tr><td>JPM AFS unrealized losses</td><td class="n">≈ +$10.4B</td><td>$13.0B − $2.6B · separate series</td></tr>
+      <tr><td>BAC unrealized bond losses</td><td class="n">+$21.81B</td><td>$103.91B − $82.10B</td></tr></tbody></table></div>
+    <p style="margin-top:10px"><b>Implication:</b> higher rates were mixed for bank earnings and balance-sheet risk, not unambiguously helpful. Earnings improved while securities values weakened.</p></div></details>
+  <details><summary>Bond funds: duration and fund liquidity</summary><div class="in">
+    <p>A duration around 5.7 years means a parallel 1-percentage-point rise in relevant portfolio yields implies an approximate 5.7% price decline, before income, convexity and spread effects. VBTLX's measured duration moved from 5.76 to 5.70 years, a slight decrease in sensitivity.</p>
+    <p>Positive net flows and rising net assets in Q3–Q4 2025 do not by themselves prove redemption liquidity could withstand stress. BND's share price fell $0.35 (about 0.47%) between Sept. 16 and Sept. 30, 2025, which shows a Fed rate cut does not guarantee bond fund price gains when longer-term market yields move higher.</p></div></details>
+  <details><summary>Comparison: why the two institution types differ</summary><div class="in">
+    <p>Banks may offset pressure on bond valuations through loan repricing and net interest income. Bond funds transmit market-yield changes more directly into portfolio valuation and investor returns. These differences reflect both business models and different policy windows. They do not measure a controlled cross-institution response to the same single announcement.</p></div></details>
+
+  <h3 class="sec">Duration sensitivity calculator</h3>
+  <div class="calc">
+    <div class="grid2" style="align-items:center">
+      <div>
+        <label for="dur">Portfolio duration (years): <b id="durV">5.7</b></label>
+        <input type="range" id="dur" min="1" max="10" step="0.1" value="5.7">
+        <label for="dy" style="margin-top:12px">Parallel yield change (basis points): <b id="dyV">−25 bp</b></label>
+        <input type="range" id="dy" min="-100" max="100" step="5" value="-25">
+        <code id="durF"></code>
+      </div>
+      <div class="out">
+        <div class="tile"><div class="k">Approx. price change</div><div class="v" id="durOut">+1.43%</div><div class="d">before income, convexity and spread effects</div></div>
+      </div>
+    </div>
+    <div class="note info">Team case: duration 5.7 × 25 bp = about 1.43% in either direction (gain if yields fall, loss if they rise). This is the standard first-order duration approximation, applied here as the team's outlook illustration.</div>
+  </div>
+
+  <h3 class="sec">3–6 month outlook for institutions</h3>
+  <div class="grid2">
+    <div class="box"><h3>Under a hold with possible easing expectations</h3>
+      <p style="margin:0">Banks could keep relatively stable funding and earnings, with their bond portfolios benefiting if longer yields fall. Vanguard bond funds could gain if portfolio yields decline: at 5.7 years of duration, a 25 bp parallel decline implies about +1.43%.</p></div>
+    <div class="box"><h3>Risks that remain</h3>
+      <p style="margin:0">Inflation persistence, renewed hikes, deposit repricing and liquidity stress. An equivalent 25 bp rise implies about a 1.43% loss for a 5.7-year-duration portfolio.</p></div>
+  </div>
+</div>
+</section>
+
+<!-- ============ PANEL 4 ============ -->
+<section class="panel p4" id="verdict">
+<div class="wrap">
+  <div class="ph"><div class="num">4</div>
+    <div><h2>The Verdict: What Did We Learn?</h2>
+    <p>Did the original prediction hold?</p></div></div>
+
+  <div class="verdict">
+    <div class="kicker" style="color:var(--muted)">Original prediction (verbatim)</div>
+    <p style="max-width:760px;margin:6px auto 18px;font-style:italic">“Our kickoff prediction is that the Fed's stance is hawkish: policy will stay tight, and rates will stay high until inflation clearly falls.”</p>
+    <div class="vv">Partially held</div>
+    <div class="vs">The hawkish reading and the steepening were supported, but the direction of long yields, the timing of market adjustment and the differing institutional exposures were more nuanced than expected.</div>
+  </div>
+
+  <h3 class="sec" style="margin-top:0">Evidence from all three projects</h3>
+  <div class="grid3">
+    <div class="box"><h3 style="color:var(--blue)">1 · Signal</h3><div class="score">
+      <div class="row"><span class="pill ok">Supports</span><span>Sept. 16, 2026 hike to 3.75%–4.00% (12–0), then an Oct. 28 hold, confirm a hawkish posture (<a href="#ref-st0916">2026c</a>, <a href="#ref-st1028">2026e</a>).</span></div>
+      <div class="row"><span class="pill part">Nuance</span><span>PCE inflation eased only slightly (3.8% → 3.6%), consistent with tight policy staying in place.</span></div></div></div>
+    <div class="box"><h3 style="color:var(--teal)">2 · Market</h3><div class="score">
+      <div class="row"><span class="pill ok">Supports</span><span>10Y − 2Y spread widened from 0.27 to 0.38 pp.</span></div>
+      <div class="row"><span class="pill no">Against</span><span>The 10-year yield fell from 5.01% to 4.84%. The curve steepened because the 2-year fell more (−28 bp), not because long yields rose without interruption.</span></div></div></div>
+    <div class="box"><h3 style="color:var(--amber)">3 · Institution</h3><div class="score">
+      <div class="row"><span class="pill part">Mixed</span><span>Bank net interest measures and deposits rose across Q2–Q3 2026 while securities losses widened.</span></div>
+      <div class="row"><span class="pill part">Limited</span><span>The 2025 Vanguard comparison shows duration sensitivity and changing bond prices, but does not establish what funds did in the 2026 hike window.</span></div></div></div>
+  </div>
+
+  <h3 class="sec">How the three panels connect</h3>
+  <div class="box">
+    <p style="margin:0"><b style="color:var(--blue)">Signal</b> → the Fed hiked and stayed cautious on inflation. <b style="color:var(--teal)">Market</b> → yields first rose, then fell as expectations of future inflation and Fed actions appeared to evolve, and the short end fell faster, steepening the curve. <b style="color:var(--amber)">Institution</b> → banks gained from higher margins but carried larger unrealized losses, while bond funds' sensitivity to yield moves depends on duration.</p>
+  </div>
+
+  <h3 class="sec">Unexpected outcome</h3>
+  <p>A hawkish Fed decision did not keep every Treasury yield rising. Evolving expectations for future inflation and future Fed actions plausibly lowered yields later in the observation window. The evidence supports this as an interpretation, not a demonstrated single cause.</p>
+
+  <h3 class="sec">What should investors expect next quarter?</h3>
+  <div class="grid2">
+    <div class="box"><h3>Central scenario</h3>
+      <p style="margin:0">The Fed may hold rates while remaining sensitive to inflation. Investors should monitor both the 2-year/10-year spread and the level of long-term yields, rather than assuming a hold automatically raises bond prices. If short-term yields decline 10–25 bp and longer yields stay stable or fall less, the curve could stay upward sloping or steepen.</p></div>
+    <div class="box"><h3>What would challenge it</h3>
+      <p style="margin:0">A renewed inflation shock or an additional hike, potentially hurting longer-duration bond funds and raising banks' unrealized securities losses. This is a scenario, not a guaranteed forecast. The key check is the next quarter's 2-year and 10-year Treasury readings.</p></div>
+  </div>
+
+</div>
+</section>
+
+<!-- ============ REFERENCES ============ -->
+<section class="panel" id="references" style="border-bottom:0">
+<div class="wrap">
+  <div class="ph"><div class="num" style="background:var(--muted)">★</div>
+    <div><h2>References</h2><p>Click any title to open the source.</p></div></div>
+  <ol class="refs" id="refList"></ol>
+  <footer>Team research poster for Financial Markets and Institutions (B BUS 453). All data, calculations and sources come from the team's consolidated research document.</footer>
+</div>
+</section>
+<a class="top" href="#top" aria-label="Back to top">↑</a>
+
+<script>
+/* ---------- references ---------- */
+const REFS=[
+["batebi","Batebi, S. (2026). Bond markets [Lecture slides]. B BUS 453, University of Washington Bothell.","https://canvas.uw.edu/courses/1926967/files/155668382"],
+["min0617","Board of Governors of the Federal Reserve System. (2026a, July 8). Minutes of the FOMC, June 16–17, 2026.","https://www.federalreserve.gov/monetarypolicy/fomcminutes20260617.htm"],
+["st0729","Board of Governors of the Federal Reserve System. (2026b, July 29). FOMC statement.","https://www.federalreserve.gov/newsevents/pressreleases/monetary20260729a.htm"],
+["st0916","Board of Governors of the Federal Reserve System. (2026c, September 16). FOMC statement.","https://www.federalreserve.gov/newsevents/pressreleases/monetary20260916a.htm"],
+["pc0916","Board of Governors of the Federal Reserve System. (2026d, September 16). Chairman Warsh press conference transcript.","https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20260916.pdf"],
+["st1028","Board of Governors of the Federal Reserve System. (2026e, October 28). FOMC statement.","https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm"],
+["st0917","Board of Governors of the Federal Reserve System. (2025, September 17). FOMC statement.","https://www.federalreserve.gov/newsevents/pressreleases/monetary20250917a.htm"],
+["cook","Cook, L. D. (2026, May 27). The opportunities and risks AI presents for the economy and financial system [Speech].","https://www.federalreserve.gov/newsevents/speech/cook20260527a.htm"],
+["dgs2","Federal Reserve Bank of St. Louis. (2026). DGS2: 2-year Treasury constant maturity yield [Data].","https://fred.stlouisfed.org/series/DGS2"],
+["dgs10","Federal Reserve Bank of St. Louis. (2026). DGS10: 10-year Treasury constant maturity yield [Data].","https://fred.stlouisfed.org/series/DGS10"],
+["tb3ms","Federal Reserve Bank of St. Louis. (2026). TB3MS: 3-month Treasury bill secondary market rate [Data].","https://fred.stlouisfed.org/series/TB3MS"],
+["gs30","Federal Reserve Bank of St. Louis. (2026). GS30: 30-year Treasury yield [Data].","https://fred.stlouisfed.org/series/GS30"],
+["jpm8k","JPMorgan Chase & Co. (2026, October 13). Third-quarter 2026 earnings supplement [Form 8-K, Exhibit 99.2]. SEC EDGAR.","https://www.sec.gov/Archives/edgar/data/19617/000162828026065582/a3q26erfex992supplement.htm"],
+["jpm10q2","JPMorgan Chase & Co. (2026, August 6). Form 10-Q for quarter ended June 30, 2026. SEC EDGAR.","https://www.sec.gov/ix?doc=/Archives/edgar/data/19617/000162828026054343/jpm-20260630.htm"],
+["jpm10q3","JPMorgan Chase & Co. (2026, November 3). Form 10-Q for quarter ended September 30, 2026. SEC EDGAR.","https://www.sec.gov/ix?doc=/Archives/edgar/data/19617/000162828026069523/jpm-20260930.htm"],
+["bac8k","Bank of America Corporation. (2026, October 14). Third-quarter 2026 supplemental financial information [Form 8-K, Exhibit 99.3]. SEC EDGAR.","https://www.sec.gov/Archives/edgar/data/70858/000007085826000481/bac-09302026ex993.htm"],
+["bac25q2","Bank of America Corporation. (2025, July 16). Second-quarter 2025 supplemental financial information. SEC EDGAR.","https://www.sec.gov/Archives/edgar/data/70858/000007085825000254/bac-06302025ex993.htm"],
+["bac25q4","Bank of America Corporation. (2026, January 14). Fourth-quarter 2025 supplemental financial information. SEC EDGAR.","https://www.sec.gov/Archives/edgar/data/70858/000007085826000020/bac-12312025ex993.htm"],
+["vgsep","Vanguard Bond Index Funds. (2025, November 25). Form N-PORT-P for period ended September 30, 2025. SEC EDGAR.","https://www.sec.gov/Archives/edgar/data/794105/000079410525000138/0000794105-25-000138-index.html"],
+["vgdec","Vanguard Bond Index Funds. (2026, February 26). Form N-PORT-P for period ended December 31, 2025. SEC EDGAR.","https://www.sec.gov/Archives/edgar/data/794105/000079410526000044/0000794105-26-000044-index.html"],
+["bnd","ChartExchange. (n.d.). BND historical prices.","https://chartexchange.com/symbol/nasdaq-bnd/historical/"],
+["tsy","U.S. Department of the Treasury. (2026). Daily Treasury par yield curve rates.","https://home.treasury.gov/resource-center/data-chart-center/interest-rates"],
+["sec","U.S. Securities and Exchange Commission. (2013, June 26). Investor bulletin: Fixed income investments and interest-rate risk.","https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-86"]
+];
+document.getElementById('refList').innerHTML=REFS.map(r=>
+ `<li id="ref-${r[0]}">${r[1]} <a href="${r[2]}" target="_blank" rel="noopener">Source link ↗</a></li>`).join('');
+
+/* ---------- nav highlight ---------- */
+(function(){
+  const links=[...document.querySelectorAll('nav a')];
+  const secs=['top','signal','market','institution','verdict','references'].map(id=>document.getElementById(id));
+  function upd(){
+    let cur=0;const y=window.scrollY+120;
+    secs.forEach((s,i)=>{if(s.offsetTop<=y)cur=i});
+    links.forEach((a,i)=>a.classList.toggle('active',i===cur));
+  }
+  addEventListener('scroll',upd,{passive:true});upd();
+})();
+
+/* ---------- Panel 1: timeline + scenarios ---------- */
+const TL=[
+ {d:'May 27',e:'Gov. Cook speech',r:'Inflation “clearly moving in the wrong direction”',x:'Annual total PCE about 3.8% and core PCE about 3.3%. Cook also discussed AI-related capital demand (Cook, 2026).'},
+ {d:'June 16–17',e:'FOMC meeting',r:'Range held',x:'Policy range unchanged. The minutes (released July 8) noted particularly strong upward movement at shorter maturities (Board of Governors, 2026a).'},
+ {d:'July 29',e:'FOMC meeting',r:'Range held · 3 votes for +0.25',x:'The hold drew three votes favoring a 0.25-point increase (Board of Governors, 2026b).'},
+ {d:'Sept. 16',e:'FOMC hike',r:'3.50–3.75% → 3.75–4.00% · 12–0',x:'Unanimous hike. Chair Warsh described inflation as too high for too long; total and core PCE discussed at about 3.6% and 3.2%, unemployment near 4.1%, 2026 GDP growth projected at 2.3% (Board of Governors, 2026c, 2026d).',hike:1},
+ {d:'Oct. 28',e:'FOMC meeting',r:'Range held',x:'Policy range held after the September hike (Board of Governors, 2026e).'}
+];
+(function(){
+  const box=document.getElementById('timeline'),det=document.getElementById('tlDetail');
+  function show(i){det.innerHTML='<b>'+TL[i].d+' — '+TL[i].e+':</b> '+TL[i].x}
+  TL.forEach((t,i)=>{
+    const b=document.createElement('button');b.className='tl'+(t.hike?' hike':'');
+    b.style.cssText='background:none;border:0;text-align:left;color:inherit;font:inherit;cursor:pointer';
+    b.innerHTML=`<div class="dt">${t.d}</div><div class="ev">${t.e}</div><span class="rg">${t.r}</span>`;
+    b.onclick=()=>show(i);box.appendChild(b);
+  });
+  show(3);
+  const SC={
+   flat:'<b>Flattening scenario.</b> If short maturities respond more strongly to hawkish policy, 2-year yields rise by more than 10-year yields and the 10Y − 2Y spread narrows.',
+   steep:'<b>Steepening scenario.</b> If long-term inflation expectations, term premiums and capital demand dominate, long yields rise relative to short yields. Steepening could also occur if later expectations of cuts pull short-term yields down.'};
+  const sb=document.getElementById('scBox');sb.innerHTML=SC.flat;
+  document.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('[data-sc]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    sb.innerHTML=SC[b.dataset.sc];
+  });
+})();
+
+/* ---------- generic SVG line chart ---------- */
+function lineChart(el,o){
+  const W=560,H=320,m={l:52,r:20,t:16,b:44};
+  const iw=W-m.l-m.r,ih=H-m.t-m.b,n=o.labels.length;
+  const x=i=>m.l+(n===1?iw/2:i*iw/(n-1));
+  const y=v=>m.t+ih-(v-o.min)/(o.max-o.min)*ih;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.aria}">`;
+  for(let v=o.min;v<=o.max+1e-9;v+=o.step){
+    s+=`<line class="gl" x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}"/><text x="${m.l-8}" y="${y(v)+4}" text-anchor="end">${v.toFixed(o.dec)}</text>`;
+  }
+  s+=`<text transform="translate(14 ${m.t+ih/2}) rotate(-90)" text-anchor="middle">${o.yTitle}</text>`;
+  o.labels.forEach((l,i)=>{s+=`<text x="${x(i)}" y="${H-m.b+20}" text-anchor="middle">${l}</text>`});
+  s+=`<text x="${m.l+iw/2}" y="${H-4}" text-anchor="middle">${o.xTitle}</text>`;
+  o.series.forEach(se=>{
+    s+=`<polyline fill="none" stroke="${se.color}" stroke-width="2.5" stroke-linejoin="round" points="${se.values.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>`;
+    se.values.forEach((v,i)=>{s+=`<circle cx="${x(i)}" cy="${y(v)}" r="4.5" fill="${se.color}" stroke="#0a101c" stroke-width="2"/>`});
+    const lv=se.values[n-1];
+    s+=`<text x="${x(n-1)-6}" y="${y(lv)-10}" text-anchor="end" style="fill:${se.color};font-weight:600">${se.name}</text>`;
+  });
+  s+=`<line id="gd" class="gl" x1="0" x2="0" y1="${m.t}" y2="${m.t+ih}" style="stroke:var(--faint);display:none"/>`;
+  s+=`<rect x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent" id="hit"/></svg><div class="tt"></div>`;
+  el.innerHTML=s;
+  const svg=el.querySelector('svg'),tt=el.querySelector('.tt'),gd=el.querySelector('#gd'),hit=el.querySelector('#hit');
+  function move(ev){
+    const r=svg.getBoundingClientRect(),px=((ev.touches?ev.touches[0].clientX:ev.clientX)-r.left)/r.width*W;
+    let i=Math.round((px-m.l)/(iw/(n-1)));i=Math.max(0,Math.min(n-1,i));
+    gd.setAttribute('x1',x(i));gd.setAttribute('x2',x(i));gd.style.display='';
+    tt.innerHTML=`<b>${o.full[i]}</b><br>`+o.series.map(se=>`<span style="color:${se.color}">●</span> ${se.name}: ${se.values[i].toFixed(o.dec)}${o.unit}`).join('<br>');
+    tt.style.opacity=1;
+    const tx=x(i)/W*r.width;tt.style.left=Math.min(tx+12,r.width-tt.offsetWidth)+'px';tt.style.top='10px';
+  }
+  hit.addEventListener('mousemove',move);hit.addEventListener('touchstart',move,{passive:true});hit.addEventListener('touchmove',move,{passive:true});
+  hit.addEventListener('mouseleave',()=>{tt.style.opacity=0;gd.style.display='none'});
+}
+function legend(el,items){el.innerHTML=items.map(i=>`<span><i style="background:${i[1]}"></i>${i[0]}</span>`).join('')}
+
+/* ---------- Panel 2 charts ---------- */
+const D={labels:['Sep 16','Sep 30','Oct 15','Nov 5'],full:['Sept. 16, 2026 (Fed announcement)','Sept. 30, 2026','Oct. 15, 2026','Nov. 5, 2026'],
+  y2:[4.74,4.88,4.77,4.46],y10:[5.01,5.29,5.10,4.84],sp:[0.27,0.41,0.33,0.38]};
+function drawDaily(v){
+  const el=document.getElementById('dailyChart');
+  if(v==='yields'){
+    lineChart(el,{aria:'Line chart of 2-year and 10-year Treasury yields on four dates',labels:D.labels,full:D.full,min:4.2,max:5.4,step:0.2,dec:2,unit:'%',
+      yTitle:'Yield (% per year)',xTitle:'2026 observation date',
+      series:[{name:'10-year',color:'#fbbf24',values:D.y10},{name:'2-year',color:'#2dd4bf',values:D.y2}]});
+    legend(document.getElementById('dailyLegend'),[['10-year Treasury yield','#fbbf24'],['2-year Treasury yield','#2dd4bf']]);
+    document.getElementById('dailyTitle').textContent='Treasury yields, Sept. 16 – Nov. 5, 2026';
+    document.getElementById('dailyCap').textContent='Percent per year · hover or tap a point';
+  }else{
+    lineChart(el,{aria:'Line chart of the 10-year minus 2-year spread on four dates',labels:D.labels,full:D.full,min:0.2,max:0.5,step:0.05,dec:2,unit:' pp',
+      yTitle:'10Y − 2Y spread (percentage points)',xTitle:'2026 observation date',
+      series:[{name:'10Y − 2Y',color:'#7aa7ff',values:D.sp}]});
+    legend(document.getElementById('dailyLegend'),[['10-year minus 2-year spread','#7aa7ff']]);
+    document.getElementById('dailyTitle').textContent='Yield curve spread (10Y − 2Y)';
+    document.getElementById('dailyCap').textContent='Percentage points · a larger spread means a steeper curve';
+  }
+}
+drawDaily('yields');
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawDaily(b.dataset.v)});
+
+lineChart(document.getElementById('monthlyChart'),{aria:'Line chart of monthly average 3-month, 10-year and 30-year yields, August to October 2026',
+  labels:['Aug','Sep','Oct'],full:['August 2026 average','September 2026 average','October 2026 average'],min:3.5,max:5.5,step:0.5,dec:2,unit:'%',
+  yTitle:'Average yield (% per year)',xTitle:'2026 month',
+  series:[{name:'30-year',color:'#fb7185',values:[5.22,5.37,5.47]},{name:'10-year',color:'#fbbf24',values:[4.68,4.99,5.13]},{name:'3-month bill',color:'#2dd4bf',values:[3.72,3.94,4.05]}]});
+legend(document.getElementById('monthlyLegend'),[['30-year','#fb7185'],['10-year','#fbbf24'],['3-month bill','#2dd4bf']]);
+
+/* ---------- bond calculator ---------- */
+function bondP(y){const r=y/200;return 20*(1-Math.pow(1+r,-20))/r+1000/Math.pow(1+r,20)}
+const BASE=bondP(5.29);
+function calc(){
+  const y=parseFloat(document.getElementById('yld').value),p=bondP(y),r=y/200;
+  document.getElementById('yldV').textContent=y.toFixed(2)+'%';
+  document.getElementById('pr').textContent='$'+p.toFixed(2);
+  const d=p-BASE;
+  document.getElementById('pd').textContent=(d>=0?'+':'−')+'$'+Math.abs(d).toFixed(2);
+  document.getElementById('pp').textContent=(d>=0?'+':'−')+Math.abs(d/BASE*100).toFixed(2)+'%';
+  document.getElementById('fml').textContent=`P = 20 × [1 − (1+${r.toFixed(5)})^−20] ÷ ${r.toFixed(5)} + 1,000 ÷ (1+${r.toFixed(5)})^20 = $${p.toFixed(2)}`;
+}
+document.getElementById('yld').oninput=calc;
+document.querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{document.getElementById('yld').value=b.dataset.y;calc()});
+calc();
+
+/* ---------- Panel 3 ---------- */
+document.querySelectorAll('#instTabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#instTabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  const t=document.getElementById('instTbl');t.classList.remove('hide-banks','hide-funds');
+  if(b.dataset.f==='banks')t.classList.add('hide-funds');
+  if(b.dataset.f==='funds')t.classList.add('hide-banks');
+});
+
+function barChart(el,o){
+  const W=560,H=300,m={l:48,r:16,t:26,b:46},iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const max=o.max,y=v=>m.t+ih-v/max*ih,gw=iw/o.cats.length,bw=Math.min(46,gw/3);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.aria}">`;
+  for(let v=0;v<=max+1e-9;v+=o.step){s+=`<line class="gl" x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}"/><text x="${m.l-8}" y="${y(v)+4}" text-anchor="end">${v.toFixed(o.dec)}</text>`}
+  s+=`<text transform="translate(12 ${m.t+ih/2}) rotate(-90)" text-anchor="middle">${o.yTitle}</text>`;
+  o.cats.forEach((c,i)=>{
+    const cx=m.l+gw*i+gw/2;
+    [[c.a,'#5b6b8c',-bw-2,'Q2 2026'],[c.b,o.color,2,'Q3 2026']].forEach(([v,col,off,q])=>{
+      s+=`<rect class="bar" x="${cx+off}" y="${y(v)}" width="${bw}" height="${m.t+ih-y(v)}" rx="3" fill="${col}" data-t="${c.label}|${q}|${v}"/>`;
+      s+=`<text class="val" x="${cx+off+bw/2}" y="${y(v)-6}" text-anchor="middle">${o.pre}${v.toFixed(o.dec2)}${o.suf}</text>`;
+    });
+    s+=`<text x="${cx}" y="${H-m.b+18}" text-anchor="middle">${c.label}</text>`;
+    if(c.sub)s+=`<text x="${cx}" y="${H-m.b+33}" text-anchor="middle" style="font-size:10.5px;fill:var(--faint)">${c.sub}</text>`;
+  });
+  s+=`</svg><div class="tt"></div>`;el.innerHTML=s;
+  const tt=el.querySelector('.tt');
+  el.querySelectorAll('.bar').forEach(r=>{
+    r.addEventListener('mousemove',e=>{const [l,q,v]=r.dataset.t.split('|');const b=el.getBoundingClientRect();
+      tt.innerHTML=`<b>${l}</b><br>${q}: ${o.pre}${(+v).toFixed(o.dec2)}${o.suf}`;tt.style.opacity=1;
+      tt.style.left=Math.min(e.clientX-b.left+12,b.width-tt.offsetWidth)+'px';tt.style.top=(e.clientY-b.top-40)+'px'});
+    r.addEventListener('mouseleave',()=>tt.style.opacity=0);
+  });
+}
+barChart(document.getElementById('barNim'),{aria:'Bar chart of net interest margin for JPMorgan and net interest yield for Bank of America, Q2 and Q3 2026',
+  cats:[{label:'JPMorgan',sub:'net interest margin',a:2.40,b:2.48},{label:'Bank of America',sub:'net interest yield',a:2.08,b:2.16}],
+  max:3,step:0.5,dec:1,dec2:2,pre:'',suf:'%',color:'#fbbf24',yTitle:'Percent'});
+barChart(document.getElementById('barLoss'),{aria:'Bar chart of unrealized securities losses for JPMorgan HTM, JPMorgan AFS and Bank of America, Q2 and Q3 2026',
+  cats:[{label:'JPM HTM',a:18.2,b:25.9},{label:'JPM AFS',a:2.6,b:13.0},{label:'BAC bond losses',a:82.10,b:103.91}],
+  max:120,step:20,dec:0,dec2:1,pre:'$',suf:'B',color:'#fb7185',yTitle:'US$ billions'});
+
+/* ---------- duration calc ---------- */
+function dcalc(){
+  const D=parseFloat(document.getElementById('dur').value),dy=parseInt(document.getElementById('dy').value);
+  const ch=-D*dy/100;
+  document.getElementById('durV').textContent=D.toFixed(1);
+  document.getElementById('dyV').textContent=(dy>0?'+':dy<0?'−':'')+Math.abs(dy)+' bp';
+  const o=document.getElementById('durOut');o.textContent=(ch>0?'+':ch<0?'−':'')+Math.abs(ch).toFixed(2)+'%';
+  o.className='v '+(ch>0?'down':ch<0?'up':'');
+  document.getElementById('durF').textContent=`ΔP/P ≈ −Duration × Δy = −${D.toFixed(1)} × (${(dy/100).toFixed(2)}%) = ${ch>0?'+':''}${ch.toFixed(2)}%`;
+}
+document.getElementById('dur').oninput=dcalc;document.getElementById('dy').oninput=dcalc;dcalc();
+</script>
+</body>
+</html>
